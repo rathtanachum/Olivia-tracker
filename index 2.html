@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Olivia's Tracker</title>
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["menu-bar"]}</script>
+<script>window.OLIVIA_APP=/github\.io$/.test(location.hostname)||location.hostname==='localhost';if(window.OLIVIA_APP){for(const [r,h] of [['manifest','manifest.webmanifest'],['apple-touch-icon','apple-touch-icon.png']]){const l=document.createElement('link');l.rel=r;l.href=h;document.head.appendChild(l)}}</script>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Olivia"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#ffdbe7">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and tender: soft, airy, a nursery in pastels
+   IDEA a nursery night-light clock on polka-dot baby fabric; the sky follows Olivia's state
+   PICTURE live 24h dial with nap and sleep arcs, meal and bottle dots, the stopwatch in its centre
+   COLOUR baby pink (awake), lilac (nap), soft periwinkle night with stars (asleep); rose ink; bubblegum buttons; mint for bottles
+   TYPE Fredoka 600 for the clock and titles, Nunito for text
+   LAYOUT laptop: colour band with dial left, controls right; bottles and meals; timeline beside day totals. Phone: title, dial, buttons, then stacked */
+:root{color-scheme:light dark;--bg:light-dark(#fffafc,#1e1420);--ink:light-dark(#6a2a4d,#fdebf4);--mute:light-dark(#9a6a83,#d4b1c4);--line:light-dark(#f9dde8,#3b2538);--panel:light-dark(#fff1f6,#2a1a2b);--meal:light-dark(#e0608f,#ff9cc0);--bottle:light-dark(#3fa98f,#7fdcc3);--nap:light-dark(#a283e6,#c9b0ff);--sleep:light-dark(#6c6cc8,#a9b0ff);--pop:light-dark(#d94c84,#ff8fb8);--popi:light-dark(#fff,#3a1028)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+.band{padding-block:clamp(24px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+.hero{--hb:light-dark(#ffdbe7,#45213d);--hi:light-dark(#7a2c54,#ffe6f0);--dot:light-dark(#ffffffa0,#ffffff12);--arcN:light-dark(#a283e6,#cdb4ff);--arcS:light-dark(#6c6cc8,#b6bcff);--track:color-mix(in srgb,var(--hi) 12%,transparent);background:radial-gradient(circle,var(--dot) 3px,transparent 3.5px) 0 0/34px 34px,radial-gradient(circle,var(--dot) 3px,transparent 3.5px) 17px 17px/34px 34px,var(--hb);color:var(--hi);transition:background-color .7s}
+.hero[data-mode=nap]{--hb:light-dark(#efe3ff,#332349);--hi:light-dark(#4f2d7a,#f3e9ff);--arcN:light-dark(#8e6ad9,#d3bcff)}
+.hero[data-mode=sleep]{--hb:#4a3f7a;--hi:#fff2fa;--dot:transparent;--arcN:#dcc8ff;--arcS:#ffc2dc;--track:#ffffff20;background-image:radial-gradient(2px 2px at 12% 22%,#fff 50%,transparent),radial-gradient(1.5px 1.5px at 30% 70%,#fffc 50%,transparent),radial-gradient(2px 2px at 78% 18%,#ffd6e8 50%,transparent),radial-gradient(1.5px 1.5px at 88% 64%,#fffb 50%,transparent),radial-gradient(1.5px 1.5px at 55% 10%,#fffc 50%,transparent),radial-gradient(2px 2px at 66% 88%,#ffe1ef 50%,transparent),radial-gradient(1.5px 1.5px at 6% 80%,#fffa 50%,transparent)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;justify-content:space-between;margin-bottom:clamp(16px,3vw,30px)}
+h1,h2,#big,.fig b{font-family:Fredoka,Nunito,sans-serif}
+h1{font-size:clamp(32px,4.6vw,46px);line-height:1.05;letter-spacing:-.01em;font-weight:600;margin:0;text-wrap:balance;display:flex;align-items:center;gap:12px}
+h1 img{width:1.15em;height:1.15em;flex:none;border-radius:24%;box-shadow:0 3px 0 color-mix(in srgb,var(--hi) 15%,transparent)}
+h2{font-size:26px;line-height:1.1;font-weight:600;margin:0}
+.tr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.nav{display:flex;align-items:center;gap:6px}
+.nav b{min-width:10.5em;text-align:center;font-weight:800;white-space:nowrap;line-height:1.2;display:grid}
+.nav b small{font-size:13px;font-weight:700;opacity:.8}
+.ib{width:44px;height:44px;border-radius:50%;border:2px solid color-mix(in srgb,currentColor 30%,transparent);background:light-dark(#ffffffa0,#ffffff12);cursor:pointer;font-size:20px;font-weight:800;line-height:1}
+.ib:disabled{opacity:.35;cursor:default}
+.seg{display:inline-flex;border-radius:999px;padding:3px;gap:2px;background:color-mix(in srgb,var(--hi) 10%,transparent)}
+.seg button{min-height:38px;min-width:44px;padding:0 14px;border:0;border-radius:999px;background:transparent;font-weight:800;font-size:15px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--hi);color:var(--hb)}
+.inst[aria-pressed=true]{background:var(--hi);color:var(--hb)}
+.cruise{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;align-items:center;margin:0 0 clamp(16px,3vw,28px);padding:16px 20px;border-radius:20px;background:light-dark(#ffffffc0,#ffffff14);border:2px solid color-mix(in srgb,var(--hi) 25%,transparent)}
+.cruise[hidden]{display:none}
+.cruise b{font-size:18px;display:block}
+.cruise p{margin:2px 0 0;font-size:15px}
+.cruise .due{color:var(--pop);font-weight:800}
+.cruise .code{font:600 15px Fredoka,Nunito,sans-serif;letter-spacing:.06em;padding:2px 8px;border-radius:8px;background:color-mix(in srgb,var(--hi) 10%,transparent);white-space:nowrap}
+.cruise .add .sb{background:transparent;border-color:color-mix(in srgb,var(--hi) 35%,transparent)}
+.cruise .add .ok2{background:var(--pop);border-color:var(--pop)}
+.guide h3{margin:6px 0 0;font:600 19px Fredoka,Nunito,sans-serif}
+.guide ol{margin:4px 0 0;padding-left:22px;display:grid;gap:6px}
+.guide p{margin:0}
+@media(max-width:640px){.cruise{grid-template-columns:minmax(0,1fr)}}
+.inst{min-height:40px;padding:0 16px;border-radius:999px;border:2px solid var(--hi);background:transparent;font-weight:800;cursor:pointer}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.dialbox{position:relative;width:100%;max-width:440px;aspect-ratio:1;margin:0 auto}
+#dial{position:absolute;inset:0;width:100%;height:100%}
+#dial text{font-size:13px;font-weight:800;fill:var(--hi);opacity:.75}
+.face{position:absolute;inset:16%;border-radius:50%;background:color-mix(in srgb,var(--hb) 55%,#fff 45%);box-shadow:inset 0 -6px 0 color-mix(in srgb,var(--hi) 8%,transparent)}
+.hero[data-mode=sleep] .face{background:#ffffff14}
+:root[data-theme=dark] .face{background:#ffffff10}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .face{background:#ffffff10}}
+.ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center;pointer-events:none}
+.ctr small{font-size:15px;font-weight:800;opacity:.85}
+#big{font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.side{display:grid;gap:18px;align-content:center}
+.say{font-size:clamp(22px,2.6vw,28px);font-weight:800;line-height:1.2;margin:0;text-wrap:balance}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.b{min-height:58px;padding:0 24px;border-radius:999px;border:2.5px solid var(--hi);background:light-dark(#ffffffb0,#ffffff10);color:var(--hi);font-weight:800;font-size:18px;cursor:pointer;flex:1 1 140px}
+.hero[data-mode=sleep] .b{background:transparent}
+.b.p{background:var(--pop);border-color:var(--pop);color:var(--popi);box-shadow:0 4px 0 color-mix(in srgb,var(--pop) 60%,#000 40%)}
+.b:active{transform:translateY(2px);box-shadow:none}
+.links{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
+.sm{min-height:44px;padding:0 20px;border-radius:999px;border:2px solid color-mix(in srgb,var(--hi) 40%,transparent);background:light-dark(#ffffff80,#ffffff0d);color:inherit;font-weight:800;cursor:pointer}
+.sm.stop{border-color:var(--pop);color:var(--pop)}
+.hero[data-mode=sleep] .sm.stop{color:#ffc2dc;border-color:#ffc2dc}
+.ctl{display:flex;gap:10px;flex-wrap:wrap}
+.lk{background:none;border:0;padding:10px 0;min-height:44px;color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.85}
+.facts{margin:0;padding:14px 18px;border-radius:18px;background:color-mix(in srgb,var(--hb) 45%,#fff 55%);display:grid;gap:4px;font-size:15px}
+.hero[data-mode=sleep] .facts{background:#ffffff14}
+:root[data-theme=dark] .facts{background:#ffffff10}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .facts{background:#ffffff10}}
+.facts div{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.facts dt{opacity:.8}.facts dd{margin:0;font-weight:800}
+#note{font-size:14px;margin:14px 0 0;opacity:.85;min-height:1em}
+.hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.bot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px 28px;align-items:center;padding:20px 24px;border-radius:24px;background:light-dark(#e3f6ef,#17302b);margin-bottom:28px}
+.fig b{display:block;font-size:clamp(40px,6vw,56px);line-height:1;font-weight:600;color:var(--bottle);white-space:nowrap}
+.fig span{font-weight:800;font-size:15px}
+.bl{display:flex;flex-wrap:wrap;gap:8px}
+.bl button{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--bottle) 40%,transparent);background:var(--bg);font-weight:700;cursor:pointer;white-space:nowrap}
+.bl p{margin:0;color:var(--mute)}
+.addb{min-height:58px;padding:0 26px;border-radius:999px;border:0;background:var(--bottle);color:light-dark(#fff,#0d2620);font-weight:800;font-size:18px;cursor:pointer;white-space:nowrap}
+.meals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.meal{text-align:left;border:2px solid var(--line);background:var(--panel);border-radius:22px;padding:16px 18px;min-height:128px;cursor:pointer;display:grid;align-content:start;gap:4px;color:var(--ink)}
+.meal:hover{border-color:var(--meal)}
+.meal h3{margin:0;font:600 20px/1.2 Fredoka,Nunito,sans-serif;display:flex;justify-content:space-between;gap:8px}
+.meal h3 span{color:var(--meal);font:800 15px Nunito,sans-serif;white-space:nowrap}
+.meal p{margin:0;font-weight:700;overflow-wrap:anywhere}
+.meal em{font-style:normal;color:var(--mute);font-size:15px}
+.meal.empty p{color:var(--mute);font-weight:600}
+.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.tl{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:14px;padding:12px 8px;border-top:1px solid var(--line);cursor:pointer;border-radius:12px}
+.row:hover{background:var(--panel)}
+.row time{font-weight:800;font-size:18px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.row b{display:flex;align-items:center;gap:8px;font-size:17px}
+.row b::before{content:"";width:13px;height:13px;border-radius:50%;background:var(--c);flex:none}
+.row span{color:var(--mute);font-size:15px;display:block}
+.t-nap{--c:var(--nap)}.t-sleep{--c:var(--sleep)}.t-meal{--c:var(--meal)}.t-bottle{--c:var(--bottle)}
+.gap{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:14px;padding:2px 8px;color:var(--mute);font-size:14px;font-weight:700}
+.gap span:last-child{border-left:2px dotted var(--line);padding-left:12px;margin-left:-8px}
+.emp{color:var(--mute);padding:20px 8px;border-top:1px solid var(--line);margin:0}
+.stats{display:grid;border-top:2px solid var(--ink);margin:0}
+.st{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.st dt{color:var(--mute);font-weight:700}
+.st dd{margin:0;font:600 24px Fredoka,Nunito,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.small{font-size:14px;color:var(--mute);margin:14px 0 0}
+.share{margin-top:22px;padding:16px 18px;border-radius:18px;background:var(--panel);font-size:15px}
+.share b{display:block;font-size:16px;margin-bottom:4px}
+.ok2{background:var(--pop);color:var(--popi);border-color:var(--pop)}
+.share ol{margin:6px 0 0;padding-left:20px}
+.add{display:flex;gap:8px;flex-wrap:wrap}
+.sb{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:800;cursor:pointer}
+.sb:hover{border-color:var(--ink)}
+dialog{overflow:auto;border:0;border-radius:26px;padding:0;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #6a2a4d40}
+dialog::backdrop{background:#4a2a4080}
+dialog form{padding:24px;display:grid;gap:16px}
+label.f{display:grid;gap:6px;font-weight:800;font-size:15px}
+.f textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:14px;background:var(--panel);font:13px/1.4 ui-monospace,monospace;padding:10px}
+.f input[type=file]{font-size:15px}
+.f input[type=text],.f input[type=time]{min-height:48px;padding:0 14px;border:2px solid var(--line);border-radius:14px;background:var(--panel);font-size:16px;width:100%}
+.ac{display:grid;border:2px solid var(--pop);border-radius:14px;overflow:hidden;margin-top:-10px;box-shadow:0 8px 20px #6a2a4d22}
+.ac:empty{display:none}
+.ac button{min-height:46px;text-align:left;padding:0 14px;border:0;border-top:1px solid var(--line);background:var(--bg);font-weight:600;font-size:16px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.ac button:first-child{border-top:0}
+.ac button:hover,.ac button.on{background:var(--panel)}
+.ac button b{font-weight:900}
+.ac small{color:var(--mute);font-size:13px;white-space:nowrap}
+.lbl{font-weight:800;font-size:15px;display:block;margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips input{position:absolute;opacity:0;pointer-events:none}
+.chips label,.chips button{min-height:42px;padding:0 14px;border-radius:999px;border:2px solid var(--line);display:inline-flex;align-items:center;font-weight:700;cursor:pointer;background:var(--bg);font-size:15px}
+.chips label:has(input:checked){background:var(--pop);color:var(--popi);border-color:var(--pop)}
+.chips label:has(input:focus-visible){outline:2px solid var(--pop);outline-offset:2px}
+.step{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.step button{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--panel);font-size:22px;font-weight:800;cursor:pointer;flex:none}
+.step input{width:5em;min-height:48px;text-align:center;border:2px solid var(--line);border-radius:14px;background:var(--panel);font-size:20px;font-weight:800}
+.step span{font-weight:800}
+.step .all{width:auto;border-radius:999px;padding:0 14px;font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:4px}
+.acts .del{margin-right:auto;color:var(--pop);border-color:transparent;background:none}
+.acts .ok{background:var(--pop);color:var(--popi);border-color:var(--pop)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:var(--ink);color:var(--bg);border-radius:999px;padding:6px 6px 6px 20px;display:flex;gap:12px;align-items:center;font-weight:700;transition:transform .3s;z-index:9;max-width:calc(100vw - 32px)}
+#toast.on{transform:translate(-50%,0)}
+#tmsg{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast button{min-height:40px;border:0;border-radius:999px;padding:0 16px;font-weight:800;background:var(--bg);color:var(--ink);cursor:pointer}
+:focus-visible{outline:2.5px solid var(--pop);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.hero,#toast{transition:none}}
+@media(max-width:860px){.meals{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:minmax(0,1fr)}.bot{grid-template-columns:auto minmax(0,1fr)}.addb{grid-column:1/-1}}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}.dialbox{max-width:360px}.row,.gap{grid-template-columns:5.4em minmax(0,1fr);gap:10px}.row time{font-size:16px}.tr{width:100%;justify-content:space-between}.bot{grid-template-columns:minmax(0,1fr);padding:18px}}
+</style></head><body>
+<section class="hero band" id="hero" data-mode="awake">
+ <div class="wrap">
+  <div class="top">
+   <h1><img id="face" alt="" width="52" height="52">Olivia's Tracker</h1>
+   <div class="tr">
+    <div class="seg" id="theme" role="group" aria-label="Colour mode"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></div>
+    <button class="inst" id="cruiseb" type="button" aria-pressed="false">Cruise mode</button><span id="instbox"></span>
+    <div class="nav"><button class="ib" id="prev" aria-label="Previous day">‹</button><b id="dayname">Today</b><button class="ib" id="next" aria-label="Next day">›</button></div>
+   </div>
+  </div>
+  <div class="cruise" id="cruise" hidden>
+   <div><b>Cruise mode: no internet needed</b><p id="cinfo"></p></div>
+   <div class="add"><button class="sb ok2" type="button" id="csend">Send to partner</button><button class="sb" type="button" id="crecv">Receive update</button><button class="sb" type="button" id="chelp">How it works</button></div>
+  </div>
+  <div class="grid">
+   <div class="dialbox"><div class="face"></div><svg id="dial" role="img" aria-label="24-hour clock of Olivia's day"></svg>
+    <div class="ctr"><small id="lab">Awake for</small><div id="big">0:00</div><small id="sub"></small></div></div>
+   <div class="side">
+    <p class="say" id="say">Start the clock when Olivia wakes up or goes down.</p>
+    <div class="btns" id="btns"></div>
+    <div class="links" id="links"></div>
+    <dl class="facts" id="facts"></dl>
+   </div>
+  </div>
+  <p id="note"></p>
+ </div>
+</section>
+<section class="band">
+ <div class="wrap">
+  <div class="bot">
+   <div class="fig"><b id="oz">0 oz</b><span>drank today</span></div>
+   <div><h2 style="margin-bottom:8px">Bottles</h2><div class="bl" id="bl"></div></div>
+   <button class="addb" id="addbottle">+ Bottle</button>
+  </div>
+  <div class="hd"><h2>Meals</h2><span class="small" style="margin:0">Tap a meal to log what she ate</span></div>
+  <div class="meals" id="meals"></div>
+ </div>
+</section>
+<section class="band" style="padding-top:0">
+ <div class="wrap cols">
+  <div>
+   <div class="hd"><h2 id="tlh">Today's timeline</h2><div class="add"><button class="sb" id="addnap">+ Sleep</button><button class="sb" id="addmeal">+ Meal</button></div></div>
+   <ul class="tl" id="tl"></ul>
+  </div>
+  <div>
+   <div class="hd"><h2>Day totals</h2></div>
+   <dl class="stats" id="stats"></dl>
+   <p class="small">Total sleep counts every minute asleep from midnight to midnight, including the end of last night.</p>
+   <div class="share" id="syncbox"><b>No internet? Swap updates by AirDrop</b>Each phone keeps its own copy and works in airplane mode. To catch up, one phone taps Send and AirDrops the update; the other taps Receive. Then swap the other way. Turn on Wi-Fi and Bluetooth for AirDrop; airplane mode can stay on.<div class="add" style="margin-top:12px"><button class="sb ok2" id="sendb">Send to partner</button><button class="sb" id="recvb">Receive update</button></div><p class="small" id="lastsync" style="margin-top:8px"></p><button class="lk" type="button" id="synchelp" style="color:var(--ink)">Cruise mode instructions</button></div>
+   <div class="share" id="sharebox"><b>Track together</b>Everyone you share this page with sees the same timer and log, live, and can tap the buttons too.<ol><li>Tap Share at the top of this page.</li><li>Add the other person's email.</li><li>Give them Contributor or Editor access.</li></ol></div>
+  </div>
+ </div>
+</section>
+<dialog id="dlg"><form id="df"></form></dialog>
+<div id="toast" role="status"><span id="tmsg"></span><button id="undo" type="button">Undo</button></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const NAME='Olivia',DAY=864e5,MEALS=['Breakfast','Lunch','Dinner','Snack'],AMTS=['All of it','Most','Half','A little','None'];
+const pad=n=>String(n).padStart(2,'0');
+const keyOf=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const startOf=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).getTime()};
+const addDays=(k,n)=>{const [y,m,d]=k.split('-').map(Number);return keyOf(new Date(y,m-1,d+n).getTime())};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clock=t=>new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/\s?([AP]M)/i,(m,a)=>' '+a.toLowerCase());
+const dur=ms=>{const m=Math.max(0,Math.round(ms/6e4)),h=Math.floor(m/60);return h?h+'h '+pad(m%60)+'m':m+'m'};
+const hms=ms=>{const s=Math.max(0,Math.floor(ms/1e3)),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h?h+':'+pad(m)+':'+pad(s%60):m+':'+pad(s%60)};
+const ozs=n=>(Math.round((+n||0)*10)/10)+' oz';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const tv=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const fromTime=(k,v)=>{const [h,m]=v.split(':').map(Number),[y,mo,d]=k.split('-').map(Number);return new Date(y,mo-1,d,h,m).getTime()};
+const today=()=>keyOf(Date.now());
+
+/* colour mode */
+const TH='oliviatheme',root=document.documentElement,orig=root.dataset.theme||'';
+let th='auto';try{th=localStorage.getItem(TH)||'auto'}catch(e){}
+function applyTheme(){if(th==='auto'){if(orig)root.dataset.theme=orig;else delete root.dataset.theme}else root.dataset.theme=th;for(const b of document.querySelectorAll('#theme button'))b.setAttribute('aria-pressed',String(b.dataset.t===th))}
+applyTheme();
+$('#theme').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;th=b.dataset.t;try{localStorage.setItem(TH,th)}catch(e){}applyTheme()};
+
+/* state */
+let S={days:{},cur:{mode:'none',since:null},tomb:{},lastSync:0,lastSent:0};
+let view=today(),db=null,base=null;
+const LS='babynaplog1';
+try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c&&c.days&&c.cur){S={days:c.days,cur:c.cur,tomb:c.tomb||{},lastSync:c.lastSync||0,lastSent:c.lastSent||0};const old=Date.now()-90*DAY;for(const id in S.tomb)if(S.tomb[id]<old)delete S.tomb[id]}}catch(e){}
+const cache=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+let msg='',full=false,failed=false;
+const note=t=>{msg=t;status()};
+/* offline-first saving: every change lands on this device at once; a list of unsent changes is kept and sent when the internet is back */
+const DK='oliviaunsent';let dirty=new Set();try{dirty=new Set(JSON.parse(localStorage.getItem(DK)||'[]'))}catch(e){}
+const keepDirty=()=>{try{localStorage.setItem(DK,JSON.stringify([...dirty]))}catch(e){}};
+const ver={},busy=new Set();
+const docData=n=>n==='current'?{...S.cur}:{day:n.slice(1),entries:S.days[n.slice(1)]||[]};
+const within=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j({code:'unavailable'}),ms))]);
+function status(){
+  const off=navigator.onLine===false||failed,n=dirty.size;let t=msg;
+  if(full)t='Online storage is full. New changes are kept on this device only.';
+  else if(off)t=n?`Offline: saved on this device. ${n===1?'1 change':n+' changes'} will sync when you're back online.`:'Offline: everything still works and saves on this device.';
+  else if(n&&db)t='Syncing…';
+  $('#note').textContent=t;
+}
+function flush(){
+  if(!db)return;
+  for(const n of dirty){
+    if(busy.has(n))continue;busy.add(n);const v=ver[n]||0;
+    within(db.doc(base+'/'+n).set(docData(n)),15000).then(()=>{busy.delete(n);failed=false;if((ver[n]||0)===v){dirty.delete(n);keepDirty()}else flush();status()},e=>{busy.delete(n);if(e&&e.code==='quota_exceeded')full=true;else failed=true;status()});
+  }
+  status();
+}
+function write(name){ver[name]=(ver[name]||0)+1;dirty.add(name);keepDirty();cache();flush()}
+addEventListener('online',()=>{failed=false;flush()});addEventListener('offline',status);
+setInterval(()=>{if(dirty.size&&db&&!busy.size)flush()},20000);
+const saveDay=k=>write('d'+k);
+const saveCur=()=>{S.cur={...S.cur,at:Date.now()};write('current')};
+const sleepOf=k=>(S.days[k]||[]).filter(e=>e.type==='nap'||e.type==='sleep');
+function addEntry(e){e.u=Date.now();delete S.tomb[e.id];const k=keyOf(e.start);(S.days[k]=S.days[k]||[]).push(e);saveDay(k)}
+function removeEntry(id){for(const k in S.days){const i=S.days[k].findIndex(x=>x.id===id);if(i>=0){const [e]=S.days[k].splice(i,1);S.tomb[id]=Date.now();saveDay(k);return e}}}
+function findEntry(id){for(const k in S.days){const e=S.days[k].find(x=>x.id===id);if(e)return[k,e]}return[]}
+function allOf(type){const r=[];for(const k in S.days)for(const e of S.days[k])if(e.type===type)r.push(e);return r.sort((a,b)=>a.start-b.start)}
+function intervals(k){
+  const d0=startOf(k),d1=d0+DAY;
+  const all=[...sleepOf(addDays(k,-1)),...sleepOf(k)].filter(e=>e.end>d0&&e.start<d1);
+  if((S.cur.mode==='nap'||S.cur.mode==='sleep')&&S.cur.since&&S.cur.since<d1&&Date.now()>d0)all.push({type:S.cur.mode,start:S.cur.since,end:Date.now(),live:true});
+  return all.sort((a,b)=>a.start-b.start);
+}
+const ov=(e,k)=>{const d0=startOf(k);return Math.max(0,Math.min(e.end,d0+DAY)-Math.max(e.start,d0))};
+
+/* undo toast */
+let undoFn=null,tt=0;
+function toast(msg,fn){$('#tmsg').textContent=msg;undoFn=fn;$('#undo').hidden=!fn;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{$('#toast').classList.remove('on');undoFn=null},6000)}
+$('#undo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.remove('on');render()};
+
+/* actions */
+function startSleep(mode){const prev={...S.cur};S.cur={mode,since:Date.now()};saveCur();render();toast(mode==='nap'?'Nap started':'Night sleep started',()=>{S.cur=prev;saveCur()})}
+function wake(){
+  const prev={...S.cur},n=Date.now();let e=null;
+  if(prev.since&&(prev.mode==='nap'||prev.mode==='sleep')){e={id:uid(),type:prev.mode,start:prev.since,end:n};addEntry(e)}
+  S.cur={mode:'awake',since:n};saveCur();render();
+  toast(e?(e.type==='nap'?'Nap':'Sleep')+' saved: '+dur(e.end-e.start):'Awake clock started',()=>{if(e)removeEntry(e.id);S.cur=prev;saveCur()});
+}
+function switchMode(){S.cur={...S.cur,mode:S.cur.mode==='nap'?'sleep':'nap'};saveCur();render()}
+function resetRun(){const prev={...S.cur};S.cur={...S.cur,since:Date.now()};saveCur();render();toast('Stopwatch reset to 0:00',()=>{S.cur=prev;saveCur()})}
+function stopRun(){
+  const prev={...S.cur},n=Date.now();let e=null;
+  if(prev.since&&(prev.mode==='nap'||prev.mode==='sleep')){e={id:uid(),type:prev.mode,start:prev.since,end:n};addEntry(e)}
+  S.cur={mode:'none',since:null};saveCur();render();
+  toast(e?'Stopped and saved: '+dur(e.end-e.start):'Stopwatch stopped',()=>{if(e)removeEntry(e.id);S.cur=prev;saveCur()});
+}
+function cancelRun(){const prev={...S.cur};S.cur={mode:'awake',since:prev.since};saveCur();render();toast('Timer cancelled',()=>{S.cur=prev;saveCur()})}
+
+/* dialogs */
+const dlg=$('#dlg'),df=$('#df');let onSave=null,onDel=null;
+function open(html,save,del,okLabel){
+  df.innerHTML=html+`<div class="acts">${del?'<button type="button" class="sb del" id="dx">Delete</button>':''}<button type="button" class="sb" id="dc">Cancel</button><button class="sb ok">${okLabel||'Save'}</button></div>`;
+  onSave=save;onDel=del;$('#dc').onclick=()=>dlg.close();
+  if(del)$('#dx').onclick=()=>{dlg.close();onDel();render()};
+  if(!dlg.open)dlg.showModal();
+}
+df.onsubmit=e=>{e.preventDefault();if(onSave&&onSave(new FormData(df))!==false){dlg.close();render()}};
+df.addEventListener('click',ev=>{const b=ev.target.closest('[data-s]');if(!b)return;const i=df.elements[b.dataset.s];if(b.dataset.all){i.value=df.elements.sz.value;return}i.value=Math.max(0,Math.min(16,Math.round(((+i.value||0)+ +b.dataset.d)*2)/2))});
+const chips=(name,opts,val)=>`<div class="chips">${opts.map(o=>`<label><input type="radio" name="${name}" value="${esc(o)}"${o===val?' checked':''}><span>${esc(o)}</span></label>`).join('')}</div>`;
+const stepper=(name,val,all)=>`<div class="step"><button type="button" data-s="${name}" data-d="-0.5" aria-label="Less">−</button><input type="number" name="${name}" step="0.5" min="0" max="16" inputmode="decimal" value="${esc(val)}" required><span>oz</span><button type="button" data-s="${name}" data-d="0.5" aria-label="More">+</button>${all?`<button type="button" class="all" data-s="${name}" data-all="1">All of it</button>`:''}</div>`;
+
+const AGO=[5,10,15,20,30,45,60,90,120];
+const agoChips=()=>`<div class="chips" id="ago">${AGO.map(n=>`<button type="button" data-ago="${n}">${n<60?n+' min':(n/60)+' hr'} ago</button>`).join('')}</div>`;
+function bindAgo(){const a=$('#ago');if(a)a.onclick=ev=>{const b=ev.target.closest('[data-ago]');if(!b)return;$('#wt').value=tv(Date.now()-b.dataset.ago*6e4);for(const x of a.children)x.style.borderColor='';b.style.borderColor='var(--pop)'}}
+const pastTime=v=>{let t=fromTime(today(),v);if(t>Date.now()+6e4)t-=DAY;return Math.min(t,Date.now())};
+function adjustStart(){
+  const m=S.cur.mode;
+  open(`<h2>When did ${m==='nap'?'the nap start':m==='sleep'?'she fall asleep':'she wake up'}?</h2>${agoChips()}<label class="f">Time<input type="time" name="t" id="wt" required value="${tv(S.cur.since||Date.now())}"></label><p class="small" style="margin:0">The stopwatch counts from this time and keeps running.</p>`,fd=>{
+    const prev={...S.cur};S.cur={...S.cur,since:pastTime(fd.get('t'))};saveCur();toast('Stopwatch now counts from '+clock(S.cur.since),()=>{S.cur=prev;saveCur()});
+  });bindAgo();
+}
+function fellAsleepEarlier(){
+  const m=S.cur.mode,night=new Date().getHours()>=18||new Date().getHours()<5;
+  open(`<h2>When did ${NAME} fall asleep?</h2>${chips('ty',['Nap','Night sleep'],night?'Night sleep':'Nap')}${agoChips()}<label class="f">Fell asleep at<input type="time" name="t" id="wt" required value="${tv(Date.now()-15*6e4)}"></label><p class="small" id="werr" style="margin:0">The nap stopwatch starts from this time and keeps running live. Tap Woke up when she wakes.</p>`,fd=>{
+    const t=pastTime(fd.get('t')),prev={...S.cur},mode=fd.get('ty')==='Night sleep'?'sleep':'nap';
+    if(m==='awake'&&prev.since&&t<prev.since){$('#werr').textContent='That is before she woke up at '+clock(prev.since)+'. Pick a later time.';$('#werr').style.color='var(--pop)';return false}
+    S.cur={mode,since:t};saveCur();
+    toast((mode==='nap'?'Napping':'Asleep')+' since '+clock(t),()=>{S.cur=prev;saveCur()});
+  });bindAgo();
+}
+function wokeEarlier(){
+  const m=S.cur.mode,asleep=(m==='nap'||m==='sleep')&&S.cur.since;
+  open(`<h2>When did ${NAME} wake up?</h2>${agoChips()}<label class="f">Woke up at<input type="time" name="t" id="wt" required value="${tv(Date.now()-15*6e4)}"></label><p class="small" id="werr" style="margin:0">The awake stopwatch starts from this time and keeps running live.${asleep?' The '+(m==='nap'?'nap':'sleep')+' is saved as ending then.':''}</p>`,fd=>{
+    const t=pastTime(fd.get('t')),prev={...S.cur};let e=null;
+    if(asleep){if(t<=prev.since){$('#werr').textContent='That is before she fell asleep at '+clock(prev.since)+'. Pick a later time.';$('#werr').style.color='var(--pop)';return false}
+      e={id:uid(),type:m,start:prev.since,end:t};addEntry(e)}
+    S.cur={mode:'awake',since:t};saveCur();
+    toast('Awake since '+clock(t)+(e?' · '+(e.type==='nap'?'nap':'sleep')+' '+dur(e.end-e.start)+' saved':''),()=>{if(e)removeEntry(e.id);S.cur=prev;saveCur()});
+  });bindAgo();
+}
+function editSleep(id,k){
+  const [ek,e]=id?findEntry(id):[k,{type:'nap',start:fromTime(k,'13:00'),end:fromTime(k,'14:00')}];
+  if(!e)return;
+  open(`<h2>${id?'Edit sleep':'Add sleep'}</h2>${chips('ty',['Nap','Night sleep'],e.type==='nap'?'Nap':'Night sleep')}
+  <div class="two"><label class="f">Fell asleep<input type="time" name="s" required value="${tv(e.start)}"></label><label class="f">Woke up<input type="time" name="w" required value="${tv(e.end)}"></label></div>
+  <p class="small" style="margin:0">If the wake time is earlier than the start, it counts as the next morning.</p>`,fd=>{
+    const s=fromTime(ek,fd.get('s'));let w=fromTime(ek,fd.get('w'));if(w<=s)w+=DAY;
+    const n={id:e.id||uid(),type:fd.get('ty')==='Nap'?'nap':'sleep',start:s,end:w};
+    if(id){Object.assign(e,n,{u:Date.now()});saveDay(ek)}else addEntry(n);
+  },id?()=>{const r=removeEntry(id);toast('Entry deleted',()=>addEntry(r))}:null);
+}
+function editBottle(id){
+  const last=allOf('bottle').pop();
+  const [ek,e]=id?findEntry(id):[view,{oz:last?last.oz:4,drank:last?last.oz:4,milk:last?last.milk:'',start:view===today()?Date.now():fromTime(view,'12:00')}];
+  if(!e)return;
+  open(`<h2>${id?'Edit bottle':'Bottle'}</h2>${chips('mk',['Formula','Breast milk','Other'],e.milk)}
+  <div><span class="lbl">Bottle size</span>${stepper('sz',e.oz)}</div>
+  <div><span class="lbl">How much she drank</span>${stepper('dr',e.drank,true)}</div>
+  <label class="f">Time<input type="time" name="t" required value="${tv(e.start)}"></label>`,fd=>{
+    let sz=+fd.get('sz')||0,dr=+fd.get('dr')||0;if(dr>sz)sz=dr;
+    const n={id:e.id||uid(),type:'bottle',oz:sz,drank:dr,milk:fd.get('mk')||'',start:fromTime(ek,fd.get('t'))};
+    if(id){Object.assign(e,n,{u:Date.now()});saveDay(ek)}else{addEntry(n);toast('Bottle saved: '+ozs(dr)+' drank',()=>removeEntry(n.id))}
+  },id?()=>{const r=removeEntry(id);toast('Bottle deleted',()=>addEntry(r))}:null);
+}
+function editMeal(id,meal){
+  const [ek,e]=id?findEntry(id):[view,{meal,food:'',amount:'',start:view===today()?Date.now():fromTime(view,{Breakfast:'08:00',Lunch:'12:00',Dinner:'17:30',Snack:'15:00'}[meal]||'12:00')}];
+  if(!e)return;
+  const seen=[];for(const x of allOf('meal').reverse())if(x.food)for(const f of x.food.split(/,\s*/))if(f&&!seen.includes(f)&&seen.length<10)seen.push(f);
+  open(`<h2>${esc(id?'Edit meal':meal)}</h2>${chips('ml',MEALS,e.meal)}
+  <label class="f">What she ate<input type="text" name="fd" id="fd" maxlength="160" value="${esc(e.food)}" placeholder="Start typing: oatmeal, banana" autocomplete="off" autocapitalize="sentences" role="combobox" aria-autocomplete="list" aria-controls="ac"></label>
+  <div class="ac" id="ac" role="listbox"></div>
+  ${seen.length?`<div class="chips" id="sug">${seen.map(f=>`<button type="button" data-f="${esc(f)}">+ ${esc(f)}</button>`).join('')}</div>`:''}
+  <div><span class="lbl">How much</span>${chips('am',AMTS,e.amount)}</div>
+  <label class="f">Time<input type="time" name="t" required value="${tv(e.start)}"></label>`,fd=>{
+    const n={id:e.id||uid(),type:'meal',meal:fd.get('ml')||meal||'Snack',food:(fd.get('fd')||'').replace(/[,\s]+$/,'').trim(),amount:fd.get('am')||'',start:fromTime(ek,fd.get('t'))};
+    if(id){Object.assign(e,n,{u:Date.now()});saveDay(ek)}else addEntry(n);
+  },id?()=>{const r=removeEntry(id);toast('Meal deleted',()=>addEntry(r))}:null);
+  const sug=$('#sug');if(sug)sug.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const i=$('#fd');i.value=i.value.trim()?i.value.replace(/,?\s*$/,', ')+b.dataset.f:b.dataset.f;i.focus()};
+  /* autocomplete: every food she has had, most often first */
+  const cnt={};for(const x of allOf('meal'))if(x.food)for(let f of x.food.split(','))if(f=f.trim()){const k=f.toLowerCase();cnt[k]=cnt[k]||{f,n:0};cnt[k].n++}
+  const foods=Object.values(cnt).sort((a,b)=>b.n-a.n);
+  const inp=$('#fd'),ac=$('#ac');let pick=-1;
+  const parts=()=>inp.value.split(',');
+  function choose(f){const p=parts();p.pop();p.push(f);inp.value=p.map(x=>x.trim()).filter(Boolean).join(', ')+', ';ac.innerHTML='';pick=-1;inp.focus()}
+  function suggest(){
+    const p=parts(),cur=p.pop().trim().toLowerCase(),have=p.map(x=>x.trim().toLowerCase());pick=-1;
+    if(!cur){ac.innerHTML='';return}
+    const list=foods.filter(o=>{const k=o.f.toLowerCase();return k!==cur&&!have.includes(k)&&k.includes(cur)}).sort((a,b)=>(b.f.toLowerCase().startsWith(cur))-(a.f.toLowerCase().startsWith(cur))||b.n-a.n).slice(0,6);
+    ac.innerHTML=list.map(o=>{const i=o.f.toLowerCase().indexOf(cur);return`<button type="button" role="option" data-f="${esc(o.f)}"><span>${esc(o.f.slice(0,i))}<b>${esc(o.f.slice(i,i+cur.length))}</b>${esc(o.f.slice(i+cur.length))}</span><small>${o.n}×</small></button>`}).join('');
+  }
+  inp.addEventListener('input',suggest);
+  ac.addEventListener('mousedown',ev=>ev.preventDefault());
+  ac.onclick=ev=>{const b=ev.target.closest('[data-f]');if(b)choose(b.dataset.f)};
+  inp.addEventListener('keydown',ev=>{const bs=[...ac.children];if(!bs.length)return;
+    if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){ev.preventDefault();pick=(pick+(ev.key==='ArrowDown'?1:-1)+bs.length)%bs.length;bs.forEach((b,i)=>b.classList.toggle('on',i===pick))}
+    else if((ev.key==='Enter'||ev.key==='Tab')&&pick>=0){ev.preventDefault();choose(bs[pick].dataset.f)}
+    else if(ev.key==='Escape'){ev.preventDefault();ac.innerHTML=''}});
+}
+
+/* dial */
+function drawDial(){
+  const s=$('#dial'),W=s.clientWidth;if(!W)return;
+  const c=W/2,sw=Math.max(14,W*.07),R=c-sw/2-6,d0=startOf(view),now=Date.now(),isT=view===today();
+  const ang=t=>(t-d0)/DAY*Math.PI*2-Math.PI/2,pt=(t,r)=>[c+r*Math.cos(ang(t)),c+r*Math.sin(ang(t))];
+  const arc=(a,b,r)=>{a=Math.max(a,d0);b=Math.min(b,d0+DAY);if(b-a<12e4)return'';const [x1,y1]=pt(a,r),[x2,y2]=pt(b-1,r);return`M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 ${b-a>DAY/2?1:0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`};
+  let o=`<circle cx="${c}" cy="${c}" r="${R}" fill="none" stroke="var(--track)" stroke-width="${sw}"/>`;
+  for(let h=0;h<24;h++){const t=d0+h*36e5,[x1,y1]=pt(t,R-sw/2-5),[x2,y2]=pt(t,R-sw/2-(h%6?9:15));o+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--hi)" stroke-opacity="${h%6?.3:.6}" stroke-width="${h%6?2:3}" stroke-linecap="round"/>`}
+  if(W>260)[['12am',0],['6am',6],['noon',12],['6pm',18]].forEach(([l,h])=>{const [x,y]=pt(d0+h*36e5,R-sw/2-30);o+=`<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle">${l}</text>`});
+  for(const e of intervals(view)){const p=arc(e.start,e.end,R);if(p)o+=`<path d="${p}" fill="none" stroke="var(--${e.type==='nap'?'arcN':'arcS'})" stroke-width="${sw}" stroke-linecap="round"${e.live?' stroke-opacity=".75"':''}/>`}
+  for(const e of (S.days[view]||[]).filter(e=>e.type==='meal'||e.type==='bottle')){const [x,y]=pt(e.start,R);o+=`<circle cx="${x}" cy="${y}" r="${sw*.3}" fill="var(--${e.type})" stroke="var(--hb)" stroke-width="2.5"/>`}
+  if(isT){const [x,y]=pt(now,R);o+=`<circle cx="${x}" cy="${y}" r="${sw*.55}" fill="var(--pop)" stroke="#fff" stroke-width="3"/>`}
+  s.innerHTML=o;$('#big').style.fontSize=Math.round(W*.15)+'px';
+}
+const dialObs=new ResizeObserver(drawDial);dialObs.observe($('#dial'));
+
+function runText(){const m=S.cur.mode;if(m==='none'||!S.cur.since)return'';return(m==='awake'?'Awake ':m==='nap'?'Nap ':'Asleep ')+dur(Date.now()-S.cur.since)}
+function tick(){
+  const isT=view===today(),m=S.cur.mode,run=m!=='none'&&S.cur.since;
+  if(isT){
+    $('#lab').textContent=!run?'Ready':m==='awake'?'Awake for':m==='nap'?'Napping':'Asleep';
+    $('#big').textContent=run?hms(Date.now()-S.cur.since):'0:00';
+    $('#sub').textContent=run?'since '+clock(S.cur.since):'tap a button to start';
+  }else{
+    const iv=intervals(view);$('#lab').textContent='Slept';
+    $('#big').textContent=dur(iv.reduce((a,e)=>a+ov(e,view),0));
+    $('#sub').textContent=iv.filter(e=>e.type==='nap'&&keyOf(e.start)===view).length+' naps';
+  }
+  trayUpdate();
+}
+
+function render(){
+  const isT=view===today(),m=isT?S.cur.mode:'none';
+  $('#hero').dataset.mode=isT&&(m==='nap'||m==='sleep')?m:'awake';
+  const d=new Date(startOf(view)),y=addDays(today(),-1);
+  $('#dayname').innerHTML=`<small>${isT?'Today':view===y?'Yesterday':d.toLocaleDateString([],{weekday:'long'})}</small>${esc(d.toLocaleDateString([],{weekday:'short',month:'long',day:'numeric',year:'numeric'}))}`;
+  $('#next').disabled=isT;$('#prev').disabled=view<=addDays(today(),-29);
+  $('#tlh').textContent=(isT?"Today's":view===y?"Yesterday's":d.toLocaleDateString([],{weekday:'long'})+"'s")+' timeline';
+  let say,btn,lk='';
+  if(!isT){say=`Looking back at ${d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})}.`;btn=`<button class="b p" data-a="today">Back to today</button>`}
+  else if(m==='nap'||m==='sleep'){say=`${NAME} ${m==='nap'?'is napping':'is asleep for the night'}.`;btn=`<button class="b p" data-a="wake">Woke up</button>`;lk=`<div class="ctl"><button class="sm" data-a="reset">Reset</button><button class="sm stop" data-a="stop">Stop</button></div><button class="lk" data-a="early">Woke up earlier?</button><button class="lk" data-a="adj">Change start time</button><button class="lk" data-a="sw">Make it ${m==='nap'?'night sleep':'a nap'}</button><button class="lk" data-a="cancel">Cancel timer</button>`}
+  else if(m==='awake'&&S.cur.since){say=`${NAME} has been awake since ${clock(S.cur.since)}.`;btn=`<button class="b p" data-a="nap">Start nap</button><button class="b" data-a="sleep">Bedtime</button>`;lk=`<div class="ctl"><button class="sm" data-a="reset">Reset</button><button class="sm stop" data-a="stop">Stop</button></div><button class="lk" data-a="asleep">Fell asleep earlier?</button><button class="lk" data-a="early">Woke up at a different time?</button>`}
+  else{say=`Start the clock when ${NAME} wakes up or goes down.`;btn=`<button class="b p" data-a="wake">She's awake</button><button class="b" data-a="nap">Start nap</button><button class="b" data-a="sleep">Bedtime</button>`;lk=`<button class="lk" data-a="asleep">She fell asleep earlier?</button><button class="lk" data-a="early">She woke up earlier?</button>`}
+  $('#say').textContent=say;$('#btns').innerHTML=btn;$('#links').innerHTML=lk;
+  const ents=(S.days[view]||[]).slice().sort((a,b)=>a.start-b.start),iv=intervals(view);
+  const naps=iv.filter(e=>e.type==='nap'&&keyOf(e.start)===view),lastSl=iv.filter(e=>!e.live).pop();
+  const meals=ents.filter(e=>e.type==='meal'),bots=ents.filter(e=>e.type==='bottle');
+  const lastMeal=meals[meals.length-1],lastBot=isT?allOf('bottle').pop():bots[bots.length-1];
+  $('#facts').innerHTML=[['Last woke up',lastSl?clock(lastSl.end)+' from '+(lastSl.type==='nap'?'a nap':'night sleep'):'Nothing yet'],['Last bottle',lastBot?clock(lastBot.start)+' · '+ozs(lastBot.drank)+(isT?' · '+dur(Date.now()-lastBot.start)+' ago':''):'Nothing yet'],['Last meal',lastMeal?lastMeal.meal+' at '+clock(lastMeal.start):'Nothing yet']].map(([a,b])=>`<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
+  const drank=bots.reduce((a,e)=>a+(+e.drank||0),0),offered=bots.reduce((a,e)=>a+(+e.oz||0),0);
+  $('#oz').textContent=ozs(drank);
+  $('#bl').innerHTML=bots.length?bots.map(e=>`<button data-id="${esc(e.id)}">${esc(clock(e.start))} · ${esc(ozs(e.drank))} of ${esc(ozs(e.oz))}</button>`).join(''):`<p>No bottles ${isT?'yet today':'this day'}. Tap + Bottle after a feed.</p>`;
+  $('#meals').innerHTML=MEALS.map(ml=>{const xs=meals.filter(e=>e.meal===ml);const e=xs[xs.length-1];
+    return e?`<button class="meal" data-id="${esc(e.id)}"><h3>${ml}<span>${esc(clock(e.start))}</span></h3><p>${esc(e.food||'No food noted')}</p><em>${esc(e.amount?'Ate: '+e.amount:'')}${xs.length>1?' · '+xs.length+' logged':''}</em></button>`
+    :`<button class="meal empty" data-new="${ml}"><h3>${ml}</h3><p>Not logged yet</p><em>Tap to add</em></button>`}).join('');
+  const items=[...iv.filter(e=>!e.live),...meals,...bots].sort((a,b)=>a.start-b.start);
+  let html='',lastEnd=null;
+  for(const e of items){
+    if(e.type==='meal'){html+=`<li class="row t-meal" data-id="${esc(e.id)}"><time>${esc(clock(e.start))}</time><div><b>${esc(e.meal)}</b><span>${esc([e.food,e.amount&&'ate '+e.amount.toLowerCase()].filter(Boolean).join(' · ')||'No details')}</span></div></li>`;continue}
+    if(e.type==='bottle'){html+=`<li class="row t-bottle" data-id="${esc(e.id)}"><time>${esc(clock(e.start))}</time><div><b>Bottle</b><span>${esc('drank '+ozs(e.drank)+' of '+ozs(e.oz)+(e.milk?' · '+e.milk.toLowerCase():''))}</span></div></li>`;continue}
+    if(lastEnd&&e.start>lastEnd)html+=`<li class="gap"><span></span><span>Awake ${dur(e.start-lastEnd)}</span></li>`;
+    html+=`<li class="row t-${e.type}" data-id="${esc(e.id)}"><time>${esc(clock(e.start))}</time><div><b>${e.type==='nap'?'Nap':'Night sleep'}</b><span>${dur(e.end-e.start)} · woke ${esc(clock(e.end))}${keyOf(e.start)!==view?' · started the night before':''}</span></div></li>`;
+    lastEnd=e.end;
+  }
+  $('#tl').innerHTML=html||`<li class="emp">Nothing logged ${isT?'yet today':'on this day'}. Use the buttons above, or add a past nap or meal here.</li>`;
+  const night=iv.filter(e=>e.type==='sleep').reduce((a,e)=>a+ov(e,view),0),napT=naps.reduce((a,e)=>a+(e.end-e.start),0),tot=iv.reduce((a,e)=>a+ov(e,view),0);
+  const gaps=[];for(let i=1;i<iv.length;i++)if(iv[i].start>iv[i-1].end)gaps.push(iv[i].start-iv[i-1].end);
+  $('#stats').innerHTML=[['Naps',naps.length],['Nap time',dur(napT)],['Night sleep',dur(night)],['Total sleep',dur(tot)],['Longest awake',gaps.length?dur(Math.max(...gaps)):'–'],['Bottles',bots.length],['Milk drank',ozs(drank)+(offered?' of '+ozs(offered):'')],['Meals',meals.length]].map(([a,b])=>`<div class="st"><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
+  drawDial();tick();renderCruise();
+}
+
+/* events */
+function act(a){if(a==='wake')wake();else if(a==='nap')startSleep('nap');else if(a==='sleep')startSleep('sleep');else if(a==='adj')adjustStart();else if(a==='sw')switchMode();else if(a==='cancel')cancelRun();else if(a==='reset')resetRun();else if(a==='early')wokeEarlier();else if(a==='asleep')fellAsleepEarlier();else if(a==='stop')stopRun();else if(a==='today'){view=today();render()}}
+$('#btns').onclick=$('#links').onclick=ev=>{const b=ev.target.closest('[data-a]');if(b)act(b.dataset.a)};
+$('#meals').onclick=ev=>{const b=ev.target.closest('.meal');if(!b)return;b.dataset.id?editMeal(b.dataset.id):editMeal(null,b.dataset.new)};
+$('#bl').onclick=ev=>{const b=ev.target.closest('button');if(b)editBottle(b.dataset.id)};
+$('#tl').onclick=ev=>{const r=ev.target.closest('.row');if(!r)return;const [,e]=findEntry(r.dataset.id);if(!e)return;e.type==='meal'?editMeal(e.id):e.type==='bottle'?editBottle(e.id):editSleep(e.id)};
+$('#addbottle').onclick=()=>editBottle(null);
+$('#addnap').onclick=()=>editSleep(null,view);
+$('#addmeal').onclick=()=>editMeal(null,'Snack');
+$('#prev').onclick=()=>{view=addDays(view,-1);render()};
+$('#next').onclick=()=>{if(view<today()){view=addDays(view,1);render()}};
+let lastDay=today(),ti=0;
+setInterval(()=>{if(today()!==lastDay){if(view===lastDay)view=today();lastDay=today();render()}tick();if(++ti%30===0)drawDial()},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
+
+/* desktop app: icon, install button, menu-bar stopwatch */
+let desk=null,trayOn=false,trayLast='';
+function drawBaby(n,round){
+  const cv=document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d'),u=n/256;
+  g.scale(u,u);
+  if(round){g.beginPath();g.roundRect(0,0,256,256,58);g.clip()}
+  const bg=g.createLinearGradient(0,0,0,256);bg.addColorStop(0,'#ffe0ea');bg.addColorStop(1,'#f9a9c7');g.fillStyle=bg;g.fillRect(0,0,256,256);
+  g.fillStyle='#ffffff80';for(const [x,y] of [[28,40],[226,34],[22,150],[234,140],[60,96],[200,92]]){g.beginPath();g.arc(x,y,7,0,7);g.fill()}
+  const H='#2a1c1d',SK='#fbe0cc';
+  // pajama shoulders
+  g.fillStyle='#ffd6e5';g.beginPath();g.ellipse(128,262,104,52,0,0,7);g.fill();
+  g.fillStyle='#f3cdb6';g.fillRect(110,206,36,26);
+  g.fillStyle='#fff0f5';g.beginPath();g.ellipse(128,232,30,10,0,0,Math.PI);g.fill();
+  for(const [x,y,c] of [[70,240,'#e86f95'],[186,244,'#b48be0'],[100,252,'#f0b44c'],[160,254,'#e86f95']]){g.fillStyle=c;g.beginPath();g.arc(x,y,4.5,0,7);g.fill()}
+  // back hair
+  g.fillStyle=H;g.beginPath();g.ellipse(128,132,90,86,0,0,7);g.fill();
+  // ponytail sprout
+  g.fillStyle=H;
+  for(const [a,l] of [[-0.55,40],[-0.2,50],[0.15,48],[0.5,38]]){g.save();g.translate(128,56);g.rotate(a);g.beginPath();g.moveTo(-7,0);g.quadraticCurveTo(-10,-l*.6,0,-l);g.quadraticCurveTo(10,-l*.6,7,0);g.fill();g.restore()}
+  // bow
+  g.fillStyle='#fff4dc';g.strokeStyle='#e8d3a8';g.lineWidth=2;
+  for(const s of [-1,1]){g.beginPath();g.moveTo(128,52);g.quadraticCurveTo(128+s*22,34,128+s*24,52);g.quadraticCurveTo(128+s*20,64,128,52);g.fill();g.stroke()}
+  g.beginPath();g.arc(128,52,6,0,7);g.fill();g.stroke();
+  // ears
+  g.fillStyle=SK;for(const x of [46,210]){g.beginPath();g.arc(x,152,15,0,7);g.fill()}
+  g.fillStyle='#f4bfa8';for(const x of [46,210]){g.beginPath();g.arc(x,152,7,0,7);g.fill()}
+  // face
+  const fg=g.createRadialGradient(118,140,20,128,152,92);fg.addColorStop(0,'#fde8d8');fg.addColorStop(1,'#f6d2bb');
+  g.fillStyle=fg;g.beginPath();g.ellipse(128,156,80,74,0,0,7);g.fill();
+  // bangs, swept to her left with a side part
+  g.fillStyle=H;g.beginPath();
+  g.moveTo(46,142);g.quadraticCurveTo(40,80,110,66);g.quadraticCurveTo(176,58,210,110);g.quadraticCurveTo(218,132,212,152);
+  g.quadraticCurveTo(200,118,176,104);g.quadraticCurveTo(170,122,160,124);g.quadraticCurveTo(156,108,140,100);
+  g.quadraticCurveTo(128,118,112,122);g.quadraticCurveTo(110,108,100,104);g.quadraticCurveTo(86,116,76,124);
+  g.quadraticCurveTo(64,126,56,142);g.closePath();g.fill();
+  // brows
+  g.strokeStyle='#4a3230';g.lineWidth=3.5;g.lineCap='round';
+  g.beginPath();g.moveTo(84,134);g.quadraticCurveTo(96,127,110,131);g.stroke();
+  g.beginPath();g.moveTo(146,131);g.quadraticCurveTo(160,127,172,134);g.stroke();
+  // eyes
+  for(const x of [98,158]){g.fillStyle='#1d1416';g.beginPath();g.ellipse(x,156,12,14,0,0,7);g.fill();
+    g.fillStyle='#fff';g.beginPath();g.arc(x+4,151,4.5,0,7);g.fill();g.beginPath();g.arc(x-4,161,2,0,7);g.fill()}
+  // nose
+  g.strokeStyle='#e0a98f';g.lineWidth=3;g.beginPath();g.arc(128,178,6,0.2*Math.PI,0.8*Math.PI);g.stroke();
+  // little pout
+  g.fillStyle='#ec8fa0';g.beginPath();g.moveTo(115,203);g.quadraticCurveTo(128,190,141,203);g.quadraticCurveTo(128,210,115,203);g.fill();
+  g.fillStyle='#f7b9c4';g.beginPath();g.ellipse(128,199,6,2.2,0,0,7);g.fill();
+  return cv.toDataURL('image/png');
+}
+function drawIcon(n,menu){
+  if(!menu)return drawBaby(n,true);
+  const cv=document.createElement('canvas');cv.width=cv.height=n;const g=cv.getContext('2d'),u=n/256;
+  g.fillStyle='#000';g.beginPath();g.arc(118*u,128*u,100*u,0,7);g.fill();g.globalCompositeOperation='destination-out';g.beginPath();g.arc(170*u,96*u,92*u,0,7);g.fill();return cv.toDataURL('image/png');
+}
+function trayUpdate(){
+  if(!trayOn||!desk)return;const t=runText()||"Olivia's Tracker";if(t===trayLast)return;trayLast=t;
+  const m=S.cur.mode;
+  desk.tray.set({icon:drawIcon(36,true),title:t,toolTip:"Olivia's stopwatch",menu:[
+    ...(m==='nap'||m==='sleep'?[{label:'Woke up',click:()=>act('wake')}]:[{label:'Start nap',click:()=>act('nap')},{label:'Bedtime',click:()=>act('sleep')}]),
+    {type:'separator'},{label:'Log a bottle…',click:()=>{desk.window.show().catch(()=>{});editBottle(null)}},{label:"Open Olivia's Tracker",click:()=>desk.window.show().catch(()=>{})}]}).catch(()=>{trayOn=false});
+}
+async function setupDesktop(){
+  try{
+    desk=await window.claude.use('desktop');if(!desk)return;
+    const box=$('#instbox');
+    if(desk.tray&&desk.app){
+      desk.app.dock.setIcon(drawIcon(256)).catch(()=>{});
+      const st=await desk.permissions.state('menu-bar').catch(()=>'unavailable');
+      if(st==='granted'){trayOn=true;trayLast='';trayUpdate()}
+      else if(st==='prompt'){box.innerHTML='<button class="inst" id="trayb">Show timer in menu bar</button>';$('#trayb').onclick=()=>{trayOn=true;trayLast='';trayUpdate();box.innerHTML=''}}
+      return;
+    }
+    const s=await desk.install.state();
+    if(s==='available'||(s==='installed'&&desk.install.open)){
+      box.innerHTML=`<button class="inst" id="instb">${s==='available'?'Install app':'Open app'}</button>`;
+      $('#instb').onclick=()=>(s==='available'?desk.install.request():desk.install.open()).catch(()=>{});
+    }
+  }catch(e){}
+}
+
+/* phone-to-phone sync for no-internet trips */
+const TYPES=['nap','sleep','meal','bottle'];
+function clean(e){const o={id:String(e.id).slice(0,40),type:e.type,start:+e.start,u:+e.u||0};
+  if(typeof e.end==='number')o.end=e.end;for(const f of ['meal','food','amount','milk'])if(e[f]!=null)o[f]=String(e[f]).slice(0,200);
+  for(const f of ['oz','drank'])if(e[f]!=null)o[f]=Math.max(0,Math.min(32,+e[f]||0));return o}
+function mergeIn(d){
+  let added=0,updated=0;const touched=new Set();
+  for(const [id,t] of Object.entries(d.tomb||{}))if(typeof t==='number'&&!(S.tomb[id]>=t))S.tomb[id]=t;
+  const idx={};for(const k in S.days)for(const e of S.days[k])idx[e.id]=[k,e];
+  for(const k in d.days){if(!Array.isArray(d.days[k]))continue;for(const raw of d.days[k]){
+    if(!raw||typeof raw.id!=='string'||typeof raw.start!=='number'||!TYPES.includes(raw.type)||S.tomb[raw.id])continue;
+    const e=clean(raw),ex=idx[e.id],nk=keyOf(e.start);
+    if(!ex){(S.days[nk]=S.days[nk]||[]).push(e);idx[e.id]=[nk,e];touched.add(nk);added++}
+    else if(e.u>(ex[1].u||0)){S.days[ex[0]]=S.days[ex[0]].filter(x=>x.id!==e.id);touched.add(ex[0]);(S.days[nk]=S.days[nk]||[]).push(e);idx[e.id]=[nk,e];touched.add(nk);updated++}
+  }}
+  for(const k in S.days){const b=S.days[k].length;S.days[k]=S.days[k].filter(e=>!S.tomb[e.id]);if(S.days[k].length!==b)touched.add(k)}
+  const dc=d.cur;if(dc&&typeof dc.mode==='string'&&(+dc.at||0)>(S.cur.at||0)){S.cur={mode:dc.mode,since:typeof dc.since==='number'?dc.since:null,at:+dc.at};write('current')}
+  touched.forEach(k=>saveDay(k));S.lastSync=Date.now();cache();render();
+  return[added,updated];
+}
+/* cruise mode */
+let cruise=false;try{cruise=localStorage.getItem('oliviacruise')==='1'}catch(e){}
+function matchCode(){const ids=[];for(const k in S.days)for(const e of S.days[k])ids.push(e.id+':'+(e.u||0));ids.sort();const str=ids.join('|')+'#'+S.cur.mode+(S.cur.since||0);let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return[ids.length,h.toString(36).toUpperCase().padStart(4,'0').slice(-4)]}
+const agoTxt=t=>t?dur(Date.now()-t)+' ago':'not yet';
+function renderCruise(){
+  const c=$('#cruise');if(!c)return;c.hidden=!cruise;$('#cruiseb').setAttribute('aria-pressed',String(cruise));if(!cruise)return;
+  const [n,code]=matchCode(),last=Math.max(S.lastSync||0,S.lastSent||0),due=!last||Date.now()-last>12*36e5;
+  $('#cinfo').innerHTML=`Everything saves on this phone. Received from partner: ${esc(agoTxt(S.lastSync))} · Sent: ${esc(agoTxt(S.lastSent))}.${due?' <span class="due">Time to swap updates.</span>':''}<br>Match code <span class="code">${esc(code)}</span> (${n} entries). After you swap both ways, both phones show the same code.`;
+}
+function cruiseGuide(){
+  open(`<div class="guide"><h2>Cruise mode</h2>
+<p>Each phone keeps its own copy of Olivia's log and works with no internet. AirDrop works between phones without internet, so you use it to swap updates.</p>
+<h3>Before you board (with internet)</h3><ol>
+<li>On both iPhones, open <b>rathtanachum.github.io/Olivia-tracker</b> in Safari. Tap Share, then Add to Home Screen.</li>
+<li>Open the app once from Olivia's face.</li>
+<li>Tap <b>Cruise mode</b> at the top on both phones.</li>
+<li>Test it: turn on airplane mode, close the app, open it again. It should work.</li></ol>
+<h3>On the ship</h3><ol>
+<li>Always open the app from Olivia's face, not from Safari.</li>
+<li>Keep airplane mode on and log naps, bottles and meals as usual.</li>
+<li>Try to have one person tap the timer buttons between swaps, so naps are not logged twice.</li></ol>
+<h3>Swap updates (once or twice a day, about 1 minute)</h3><ol>
+<li>On both phones, open Control Center and turn on <b>Wi-Fi</b> and <b>Bluetooth</b>. Airplane mode can stay on.</li>
+<li>If AirDrop can't find the other phone: Settings, General, AirDrop, choose <b>Everyone for 10 Minutes</b>. Keep both phones unlocked and close together.</li>
+<li><b>Phone 1:</b> tap <b>Send to partner</b>, then AirDrop, then tap Phone 2.</li>
+<li><b>Phone 2:</b> accept it. If iPhone asks where to open it, choose <b>Save to Files</b>.</li>
+<li><b>Phone 2:</b> in the app, tap <b>Receive update</b>, then <b>Choose File</b>. Pick the newest file named Olivia-update (usually in Downloads), then tap <b>Merge</b>.</li>
+<li>Now swap: <b>Phone 2</b> sends, <b>Phone 1</b> receives.</li>
+<li>Check the <b>match code</b> at the top. When both phones show the same code, they're in sync.</li></ol>
+<h3>Good to know</h3><ol>
+<li>Nothing is lost. Merging only adds new entries and newer edits; deleted entries stay deleted.</li>
+<li>The running stopwatch follows whichever phone changed it last.</li>
+<li>If a nap shows up twice, tap one in the timeline and delete it, then swap again.</li></ol>
+<h3>Back home (with internet)</h3><ol>
+<li>Swap both ways one last time.</li>
+<li>Tap <b>Send to partner</b> and choose Save to Files.</li>
+<li>Open the shared tracker link, tap <b>Receive update</b>, and pick that file. The whole trip goes into the shared log.</li>
+<li>Turn Cruise mode off.</li></ol></div>`,()=>{},null,'Got it');
+}
+$('#cruiseb').onclick=()=>{cruise=!cruise;try{localStorage.setItem('oliviacruise',cruise?'1':'0')}catch(e){}renderCruise();if(cruise)cruiseGuide()};
+$('#chelp').onclick=cruiseGuide;$('#synchelp').onclick=cruiseGuide;
+$('#csend').onclick=()=>$('#sendb').onclick();$('#crecv').onclick=()=>$('#recvb').onclick();
+setInterval(renderCruise,60000);
+function showLast(){$('#lastsync').textContent=S.lastSync?'Last update received '+new Date(S.lastSync).toLocaleDateString([],{month:'short',day:'numeric'})+' at '+clock(S.lastSync)+'.':''}
+$('#sendb').onclick=async()=>{
+  const n=Date.now(),txt=JSON.stringify({app:'olivia-tracker',v:1,at:n,days:S.days,cur:S.cur,tomb:S.tomb});
+  try{const f=new File([txt],'Olivia-update-'+keyOf(n)+'-'+tv(n).replace(':','')+'.json',{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Olivia's Tracker update"});S.lastSent=Date.now();cache();render();toast('Update sent');return}}catch(e){if(e&&e.name==='AbortError')return}
+  open(`<h2>Send to partner</h2><p style="margin:0">Copy this update and send it any way that works: AirDrop it as a note, or paste it into Messages when you have signal. Your partner taps Receive update and pastes it.</p><label class="f">Update<textarea readonly id="outtxt">${esc(txt)}</textarea></label>`,()=>{try{navigator.clipboard.writeText(txt).then(()=>{S.lastSent=Date.now();cache();toast('Copied. Now send it to your partner.')},()=>$('#outtxt').select())}catch(e){$('#outtxt').select()}return false},null,'Copy');
+};
+$('#recvb').onclick=()=>{
+  open(`<h2>Receive update</h2><p style="margin:0">Choose the update file your partner AirDropped (in the Files app, usually Downloads), or paste the copied text.</p><label class="f">Update file<input type="file" id="inf" accept=".json,application/json,text/plain"></label><label class="f">Or paste it here<textarea name="tx" id="intxt" placeholder='{"app":"olivia-tracker"…}'></textarea></label><p class="small" id="inerr" style="margin:0"></p>`,fd=>{
+    let d;try{d=JSON.parse(fd.get('tx'))}catch(e){d=null}
+    if(!d||d.app!=='olivia-tracker'||!d.days||typeof d.days!=='object'){const x=$('#inerr');x.textContent="That doesn't look like an update from Olivia's Tracker. Try choosing the file again.";x.style.color='var(--pop)';return false}
+    const [a,u]=mergeIn(d);showLast();toast(a||u?`Merged: ${a} new, ${u} updated`:'Already up to date');
+  },null,'Merge');
+  $('#inf').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$('#intxt').value=rd.result};rd.readAsText(f)};
+};
+showLast();
+
+try{$('#face').src=drawBaby(128,true)}catch(e){}
+render();status();
+if(window.OLIVIA_APP){$('#sharebox').hidden=true;if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+
+/* shared, live storage */
+(async()=>{
+  try{
+    const c=window.claude;if(!c||!c.use){note(window.OLIVIA_APP?'':'Saving on this device only.');return}
+    setupDesktop();
+    const [d,u]=await Promise.all([c.use('db'),c.use('user')]);
+    if(!d){note(navigator.onLine===false?'Offline: saving on this device. Reopen the page when you\'re online to sync.':'Saving on this device only.');return}
+    db=d;base='log';
+    try{const id=u&&await u.id();if(id){const ps=await db.collection('data/users/'+id).get();
+      for(const x of ps.docs){const v=x.data();if(!v)continue;
+        if(typeof v.day==='string'&&Array.isArray(v.entries)){const have=S.days[v.day]||[];const ids=new Set(have.map(e=>e.id));S.days[v.day]=[...have,...JSON.parse(JSON.stringify(v.entries)).filter(e=>!ids.has(e.id))]}
+        else if(x.id==='current'&&typeof v.mode==='string'&&!S.cur.since)S.cur={mode:v.mode,since:typeof v.since==='number'?v.since:null}}}}catch(e){}
+    const tm=setTimeout(()=>note('Can’t reach the shared log yet. Showing what is on this device.'),10000);
+    const ok=snap=>{if(!snap.metadata.fromCache){clearTimeout(tm);failed=false;note('')}};
+    flush();
+    const fail=()=>{clearTimeout(tm);note('Shared log unavailable right now. Changes are kept on this device; reopen the page later to sync.')};
+    let merged=false;
+    db.collection(base).where('day','>=',addDays(today(),-30)).onSnapshot(snap=>{
+      ok(snap);const got={};
+      for(const x of snap.docs){const v=x.data();if(v&&typeof v.day==='string'&&Array.isArray(v.entries))got[v.day]=JSON.parse(JSON.stringify(v.entries))}
+      if(!merged&&!snap.metadata.fromCache){merged=true;if(snap.empty)for(const k in S.days){const loc=S.days[k]||[];const ids=new Set((got[k]||[]).map(e=>e.id));const extra=loc.filter(e=>!ids.has(e.id));if(extra.length){got[k]=[...(got[k]||[]),...extra];S.days[k]=got[k];saveDay(k)}}}
+      if(!snap.metadata.fromCache||Object.keys(got).length){for(const k in got)if(!dirty.has('d'+k))S.days[k]=got[k];if(!snap.metadata.fromCache)for(const k in S.days)if(!got[k]&&!dirty.has('d'+k))delete S.days[k];cache();render()}
+    },fail);
+    let curFirst=true;
+    db.doc(base+'/current').onSnapshot(snap=>{
+      ok(snap);
+      if(snap.exists&&!dirty.has('current')){const v=snap.data();if(v&&typeof v.mode==='string')S.cur={mode:v.mode,since:typeof v.since==='number'?v.since:null,at:typeof v.at==='number'?v.at:0}}
+      else if(curFirst&&!snap.metadata.fromCache&&S.cur.since)saveCur();
+      if(!snap.metadata.fromCache)curFirst=false;
+      cache();render();
+    },fail);
+  }catch(e){note('Saving on this device only.')}
+})();
+}
+</script>
+</body></html>
