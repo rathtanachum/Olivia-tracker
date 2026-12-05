@@ -14,7 +14,7 @@
    COLOUR baby pink (awake), lilac (nap), soft periwinkle night with stars (asleep); rose ink; bubblegum buttons; mint for bottles
    TYPE Fredoka 600 for the clock and titles, Nunito for text
    LAYOUT laptop: colour band with dial left, controls right; bottles and meals; timeline beside day totals. Phone: title, dial, buttons, then stacked */
-:root{color-scheme:light dark;--bg:light-dark(#fffafc,#1e1420);--ink:light-dark(#6a2a4d,#fdebf4);--mute:light-dark(#9a6a83,#d4b1c4);--line:light-dark(#f9dde8,#3b2538);--panel:light-dark(#fff1f6,#2a1a2b);--meal:light-dark(#e0608f,#ff9cc0);--bottle:light-dark(#3fa98f,#7fdcc3);--nap:light-dark(#a283e6,#c9b0ff);--sleep:light-dark(#6c6cc8,#a9b0ff);--pop:light-dark(#d94c84,#ff8fb8);--popi:light-dark(#fff,#3a1028)}
+:root{color-scheme:light dark;--bg:light-dark(#fffafc,#1e1420);--ink:light-dark(#6a2a4d,#fdebf4);--mute:light-dark(#9a6a83,#d4b1c4);--line:light-dark(#f9dde8,#3b2538);--panel:light-dark(#fff1f6,#2a1a2b);--meal:light-dark(#e0608f,#ff9cc0);--bottle:light-dark(#3fa98f,#7fdcc3);--wake:light-dark(#ef8a3c,#ffb877);--nap:light-dark(#a283e6,#c9b0ff);--sleep:light-dark(#6c6cc8,#a9b0ff);--pop:light-dark(#d94c84,#ff8fb8);--popi:light-dark(#fff,#3a1028)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -39,6 +39,19 @@ h2{font-size:26px;line-height:1.1;font-weight:600;margin:0}
 .seg{display:inline-flex;border-radius:999px;padding:3px;gap:2px;background:color-mix(in srgb,var(--hi) 10%,transparent)}
 .seg button{min-height:38px;min-width:44px;padding:0 14px;border:0;border-radius:999px;background:transparent;font-weight:800;font-size:15px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--hi);color:var(--hb)}
+.inst[aria-pressed=true]{background:var(--hi);color:var(--hb)}
+.cruise{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 20px;align-items:center;margin:0 0 clamp(16px,3vw,28px);padding:16px 20px;border-radius:20px;background:light-dark(#ffffffc0,#ffffff14);border:2px solid color-mix(in srgb,var(--hi) 25%,transparent)}
+.cruise[hidden]{display:none}
+.cruise b{font-size:18px;display:block}
+.cruise p{margin:2px 0 0;font-size:15px}
+.cruise .due{color:var(--pop);font-weight:800}
+.cruise .code{font:600 15px Fredoka,Nunito,sans-serif;letter-spacing:.06em;padding:2px 8px;border-radius:8px;background:color-mix(in srgb,var(--hi) 10%,transparent);white-space:nowrap}
+.cruise .add .sb{background:transparent;border-color:color-mix(in srgb,var(--hi) 35%,transparent)}
+.cruise .add .ok2{background:var(--pop);border-color:var(--pop)}
+.guide h3{margin:6px 0 0;font:600 19px Fredoka,Nunito,sans-serif}
+.guide ol{margin:4px 0 0;padding-left:22px;display:grid;gap:6px}
+.guide p{margin:0}
+@media(max-width:640px){.cruise{grid-template-columns:minmax(0,1fr)}}
 .inst{min-height:40px;padding:0 16px;border-radius:999px;border:2px solid var(--hi);background:transparent;font-weight:800;cursor:pointer}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
 .dialbox{position:relative;width:100%;max-width:440px;aspect-ratio:1;margin:0 auto}
@@ -52,6 +65,16 @@ h2{font-size:26px;line-height:1.1;font-weight:600;margin:0}
 .ctr small{font-size:15px;font-weight:800;opacity:.85}
 #big{font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
 .side{display:grid;gap:18px;align-content:center}
+.clocks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.clk{padding:14px 16px;border-radius:20px;background:light-dark(#ffffff99,#ffffff10);border:2.5px solid transparent;display:grid;gap:2px}
+.clk small{font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px}
+.clk small::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
+.clk b{font:600 clamp(30px,4vw,40px)/1.05 Fredoka,Nunito,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clk span{font-size:14px;font-weight:700;opacity:.8}
+.clk.on{border-color:var(--hi);background:light-dark(#fff,#ffffff1c)}
+.clk.on small::after{content:"running";margin-left:auto;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--pop);color:var(--popi)}
+.clk:not(.on) b{opacity:.6}
+#ckA{--c:var(--wake)}#ckS{--c:var(--nap)}
 .say{font-size:clamp(22px,2.6vw,28px);font-weight:800;line-height:1.2;margin:0;text-wrap:balance}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
 .b{min-height:58px;padding:0 24px;border-radius:999px;border:2.5px solid var(--hi);background:light-dark(#ffffffb0,#ffffff10);color:var(--hi);font-weight:800;font-size:18px;cursor:pointer;flex:1 1 140px}
@@ -95,6 +118,15 @@ h2{font-size:26px;line-height:1.1;font-weight:600;margin:0}
 .row b{display:flex;align-items:center;gap:8px;font-size:17px}
 .row b::before{content:"";width:13px;height:13px;border-radius:50%;background:var(--c);flex:none}
 .row span{color:var(--mute);font-size:15px;display:block}
+.sched{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.ev{display:grid;gap:2px;padding:14px 16px;border-radius:18px;background:var(--panel);border:2px solid var(--line);cursor:pointer;text-align:left;color:var(--ink);font:inherit;width:100%}
+.ev:hover{border-color:var(--c)}
+.ev time{font:600 28px/1.1 Fredoka,Nunito,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ev b{display:flex;align-items:center;gap:8px;font-size:16px}
+.ev b::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);flex:none}
+.ev span{color:var(--mute);font-size:14px;font-weight:700}
+.ev.live{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,var(--bg))}
+.e-wake{--c:var(--wake)}.e-nap{--c:var(--nap)}.e-bed{--c:var(--sleep)}
 .t-nap{--c:var(--nap)}.t-sleep{--c:var(--sleep)}.t-meal{--c:var(--meal)}.t-bottle{--c:var(--bottle)}
 .gap{display:grid;grid-template-columns:6.2em minmax(0,1fr);gap:14px;padding:2px 8px;color:var(--mute);font-size:14px;font-weight:700}
 .gap span:last-child{border-left:2px dotted var(--line);padding-left:12px;margin-left:-8px}
@@ -111,7 +143,7 @@ h2{font-size:26px;line-height:1.1;font-weight:600;margin:0}
 .add{display:flex;gap:8px;flex-wrap:wrap}
 .sb{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);font-weight:800;cursor:pointer}
 .sb:hover{border-color:var(--ink)}
-dialog{border:0;border-radius:26px;padding:0;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #6a2a4d40}
+dialog{overflow:auto;border:0;border-radius:26px;padding:0;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px #6a2a4d40}
 dialog::backdrop{background:#4a2a4080}
 dialog form{padding:24px;display:grid;gap:16px}
 label.f{display:grid;gap:6px;font-weight:800;font-size:15px}
@@ -155,21 +187,32 @@ label.f{display:grid;gap:6px;font-weight:800;font-size:15px}
    <h1><img id="face" alt="" width="52" height="52">Olivia's Tracker</h1>
    <div class="tr">
     <div class="seg" id="theme" role="group" aria-label="Colour mode"><button type="button" data-t="auto">Auto</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></div>
-    <span id="instbox"></span>
+    <button class="inst" id="cruiseb" type="button" aria-pressed="false">Cruise mode</button><span id="instbox"></span>
     <div class="nav"><button class="ib" id="prev" aria-label="Previous day">‹</button><b id="dayname">Today</b><button class="ib" id="next" aria-label="Next day">›</button></div>
    </div>
+  </div>
+  <div class="cruise" id="cruise" hidden>
+   <div><b>Cruise mode: no internet needed</b><p id="cinfo"></p></div>
+   <div class="add"><button class="sb ok2" type="button" id="csend">Send to partner</button><button class="sb" type="button" id="crecv">Receive update</button><button class="sb" type="button" id="chelp">How it works</button></div>
   </div>
   <div class="grid">
    <div class="dialbox"><div class="face"></div><svg id="dial" role="img" aria-label="24-hour clock of Olivia's day"></svg>
     <div class="ctr"><small id="lab">Awake for</small><div id="big">0:00</div><small id="sub"></small></div></div>
    <div class="side">
     <p class="say" id="say">Start the clock when Olivia wakes up or goes down.</p>
+    <div class="clocks" aria-live="off"><div class="clk" id="ckA"><small>Awake</small><b>–</b><span></span></div><div class="clk" id="ckS"><small>Asleep</small><b>–</b><span></span></div></div>
     <div class="btns" id="btns"></div>
     <div class="links" id="links"></div>
     <dl class="facts" id="facts"></dl>
    </div>
   </div>
   <p id="note"></p>
+ </div>
+</section>
+<section class="band" style="padding-bottom:0">
+ <div class="wrap">
+  <div class="hd"><h2 id="sch">Today's wake and sleep times</h2><span class="small" style="margin:0">Tap a time to fix it</span></div>
+  <ol class="sched" id="sched"></ol>
  </div>
 </section>
 <section class="band">
@@ -193,7 +236,7 @@ label.f{display:grid;gap:6px;font-weight:800;font-size:15px}
    <div class="hd"><h2>Day totals</h2></div>
    <dl class="stats" id="stats"></dl>
    <p class="small">Total sleep counts every minute asleep from midnight to midnight, including the end of last night.</p>
-   <div class="share" id="syncbox"><b>No internet? Swap updates by AirDrop</b>Each phone keeps its own copy and works in airplane mode. To catch up, one phone taps Send and AirDrops the update; the other taps Receive. Then swap the other way. Turn on Wi-Fi and Bluetooth for AirDrop; airplane mode can stay on.<div class="add" style="margin-top:12px"><button class="sb ok2" id="sendb">Send to partner</button><button class="sb" id="recvb">Receive update</button></div><p class="small" id="lastsync" style="margin-top:8px"></p></div>
+   <div class="share" id="syncbox"><b>No internet? Swap updates by AirDrop</b>Each phone keeps its own copy and works in airplane mode. To catch up, one phone taps Send and AirDrops the update; the other taps Receive. Then swap the other way. Turn on Wi-Fi and Bluetooth for AirDrop; airplane mode can stay on.<div class="add" style="margin-top:12px"><button class="sb ok2" id="sendb">Send to partner</button><button class="sb" id="recvb">Receive update</button></div><p class="small" id="lastsync" style="margin-top:8px"></p><button class="lk" type="button" id="synchelp" style="color:var(--ink)">Cruise mode instructions</button></div>
    <div class="share" id="sharebox"><b>Track together</b>Everyone you share this page with sees the same timer and log, live, and can tap the buttons too.<ol><li>Tap Share at the top of this page.</li><li>Add the other person's email.</li><li>Give them Contributor or Editor access.</li></ol></div>
   </div>
  </div>
@@ -226,10 +269,10 @@ applyTheme();
 $('#theme').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;th=b.dataset.t;try{localStorage.setItem(TH,th)}catch(e){}applyTheme()};
 
 /* state */
-let S={days:{},cur:{mode:'none',since:null},tomb:{},lastSync:0};
+let S={days:{},cur:{mode:'none',since:null},tomb:{},lastSync:0,lastSent:0};
 let view=today(),db=null,base=null;
 const LS='babynaplog1';
-try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c&&c.days&&c.cur){S={days:c.days,cur:c.cur,tomb:c.tomb||{},lastSync:c.lastSync||0};const old=Date.now()-90*DAY;for(const id in S.tomb)if(S.tomb[id]<old)delete S.tomb[id]}}catch(e){}
+try{const c=JSON.parse(localStorage.getItem(LS)||'null');if(c&&c.days&&c.cur){S={days:c.days,cur:c.cur,tomb:c.tomb||{},lastSync:c.lastSync||0,lastSent:c.lastSent||0};const old=Date.now()-90*DAY;for(const id in S.tomb)if(S.tomb[id]<old)delete S.tomb[id]}}catch(e){}
 const cache=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 let msg='',full=false,failed=false;
 const note=t=>{msg=t;status()};
@@ -279,11 +322,20 @@ $('#undo').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('#toast').classList.rem
 
 /* actions */
 function startSleep(mode){const prev={...S.cur};S.cur={mode,since:Date.now()};saveCur();render();toast(mode==='nap'?'Nap started':'Night sleep started',()=>{S.cur=prev;saveCur()})}
+/* remember every wake-up time: a nap's end, or a saved wake-up mark */
+function moveWake(oldT,newT){
+  const sl=oldT?allSleeps().find(e=>Math.abs(e.end-oldT)<1000):null;
+  if(sl&&newT>sl.start){const was=sl.end,k=keyOf(sl.start);sl.end=newT;sl.u=Date.now();saveDay(k);return()=>{sl.end=was;sl.u=Date.now();saveDay(k)}}
+  const old=oldT?allOf('wake').find(e=>Math.abs(e.start-oldT)<1000):null;if(old)removeEntry(old.id);
+  const mk={id:uid(),type:'wake',start:newT};addEntry(mk);
+  return()=>{removeEntry(mk.id);if(old)addEntry(old)};
+}
 function wake(){
   const prev={...S.cur},n=Date.now();let e=null;
   if(prev.since&&(prev.mode==='nap'||prev.mode==='sleep')){e={id:uid(),type:prev.mode,start:prev.since,end:n};addEntry(e)}
+  const undoMk=e?null:moveWake(prev.mode==='awake'?prev.since:null,n);
   S.cur={mode:'awake',since:n};saveCur();render();
-  toast(e?(e.type==='nap'?'Nap':'Sleep')+' saved: '+dur(e.end-e.start):'Awake clock started',()=>{if(e)removeEntry(e.id);S.cur=prev;saveCur()});
+  toast(e?(e.type==='nap'?'Nap':'Sleep')+' saved: '+dur(e.end-e.start):'Awake clock started',()=>{if(e)removeEntry(e.id);if(undoMk)undoMk();S.cur=prev;saveCur()});
 }
 function switchMode(){S.cur={...S.cur,mode:S.cur.mode==='nap'?'sleep':'nap'};saveCur();render()}
 function resetRun(){const prev={...S.cur};S.cur={...S.cur,since:Date.now()};saveCur();render();toast('Stopwatch reset to 0:00',()=>{S.cur=prev;saveCur()})}
@@ -315,7 +367,7 @@ const pastTime=v=>{let t=fromTime(today(),v);if(t>Date.now()+6e4)t-=DAY;return M
 function adjustStart(){
   const m=S.cur.mode;
   open(`<h2>When did ${m==='nap'?'the nap start':m==='sleep'?'she fall asleep':'she wake up'}?</h2>${agoChips()}<label class="f">Time<input type="time" name="t" id="wt" required value="${tv(S.cur.since||Date.now())}"></label><p class="small" style="margin:0">The stopwatch counts from this time and keeps running.</p>`,fd=>{
-    const prev={...S.cur};S.cur={...S.cur,since:pastTime(fd.get('t'))};saveCur();toast('Stopwatch now counts from '+clock(S.cur.since),()=>{S.cur=prev;saveCur()});
+    const prev={...S.cur},t=pastTime(fd.get('t'));const undoMk=prev.mode==='awake'?moveWake(prev.since,t):null;S.cur={...S.cur,since:t};saveCur();toast('Stopwatch now counts from '+clock(S.cur.since),()=>{if(undoMk)undoMk();S.cur=prev;saveCur()});
   });bindAgo();
 }
 function fellAsleepEarlier(){
@@ -333,8 +385,9 @@ function wokeEarlier(){
     const t=pastTime(fd.get('t')),prev={...S.cur};let e=null;
     if(asleep){if(t<=prev.since){$('#werr').textContent='That is before she fell asleep at '+clock(prev.since)+'. Pick a later time.';$('#werr').style.color='var(--pop)';return false}
       e={id:uid(),type:m,start:prev.since,end:t};addEntry(e)}
+    const undoMk=e?null:moveWake(prev.mode==='awake'?prev.since:null,t);
     S.cur={mode:'awake',since:t};saveCur();
-    toast('Awake since '+clock(t)+(e?' · '+(e.type==='nap'?'nap':'sleep')+' '+dur(e.end-e.start)+' saved':''),()=>{if(e)removeEntry(e.id);S.cur=prev;saveCur()});
+    toast('Awake since '+clock(t)+(e?' · '+(e.type==='nap'?'nap':'sleep')+' '+dur(e.end-e.start)+' saved':''),()=>{if(e)removeEntry(e.id);if(undoMk)undoMk();S.cur=prev;saveCur()});
   });bindAgo();
 }
 function editSleep(id,k){
@@ -424,6 +477,7 @@ function tick(){
     $('#big').textContent=dur(iv.reduce((a,e)=>a+ov(e,view),0));
     $('#sub').textContent=iv.filter(e=>e.type==='nap'&&keyOf(e.start)===view).length+' naps';
   }
+  twoClocks();if(view===today())renderSched();
   trayUpdate();
 }
 
@@ -464,9 +518,44 @@ function render(){
   const night=iv.filter(e=>e.type==='sleep').reduce((a,e)=>a+ov(e,view),0),napT=naps.reduce((a,e)=>a+(e.end-e.start),0),tot=iv.reduce((a,e)=>a+ov(e,view),0);
   const gaps=[];for(let i=1;i<iv.length;i++)if(iv[i].start>iv[i-1].end)gaps.push(iv[i].start-iv[i-1].end);
   $('#stats').innerHTML=[['Naps',naps.length],['Nap time',dur(napT)],['Night sleep',dur(night)],['Total sleep',dur(tot)],['Longest awake',gaps.length?dur(Math.max(...gaps)):'–'],['Bottles',bots.length],['Milk drank',ozs(drank)+(offered?' of '+ozs(offered):'')],['Meals',meals.length]].map(([a,b])=>`<div class="st"><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
-  drawDial();tick();
+  drawDial();tick();renderCruise();renderSched();
 }
 
+function editMark(id){const [k,e]=findEntry(id);if(!e)return;
+  open(`<h2>Edit wake-up time</h2><label class="f">Woke up at<input type="time" name="t" required value="${tv(e.start)}"></label>`,fd=>{e.start=fromTime(k,fd.get('t'));e.u=Date.now();saveDay(k)},()=>{const r=removeEntry(id);toast('Wake-up time deleted',()=>addEntry(r))})}
+/* two clocks: awake and asleep */
+function twoClocks(){
+  const m=S.cur.mode,now=Date.now(),since=S.cur.since,done=allSleeps();
+  const A=$('#ckA'),Z=$('#ckS');let a='–',an='',z='–',zn='';
+  const asleep=(m==='nap'||m==='sleep')&&since;
+  if(m==='awake'&&since){a=hms(now-since);an='since '+clock(since)}
+  if(asleep){z=hms(now-since);zn=(m==='nap'?'napping':'night sleep')+' since '+clock(since);
+    const wt=[...done.map(e=>e.end),...allOf('wake').map(e=>e.start)].filter(t=>t<=since).sort((x,y)=>x-y).pop();if(wt){a=dur(since-wt);an='was awake before this '+(m==='nap'?'nap':'sleep')}}
+  else{const last=done.filter(e=>!since||e.end<=since+6e4).pop();if(last){z=dur(last.end-last.start);zn='last '+(last.type==='nap'?'nap':'night sleep')+', woke '+clock(last.end)}}
+  A.querySelector('b').textContent=a;A.querySelector('span').textContent=an;A.classList.toggle('on',m==='awake'&&!!since);
+  Z.querySelector('b').textContent=z;Z.querySelector('span').textContent=zn;Z.classList.toggle('on',!!asleep);
+}
+function allSleeps(){const r=[];for(const k in S.days)for(const e of S.days[k])if((e.type==='nap'||e.type==='sleep')&&typeof e.end==='number')r.push(e);return r.sort((a,b)=>a.end-b.end)}
+/* wake & sleep times, one per row, in order */
+function renderSched(){
+  const k=view,d0=startOf(k),d1=d0+DAY,isT=k===today(),now=Date.now(),iv=intervals(k),ev=[];
+  for(const e of iv){
+    if(e.start>=d0&&e.start<d1)ev.push({t:e.start,kind:e.type==='nap'?'nap':'bed',e,live:e.live,len:e.end-e.start});
+    if(!e.live&&e.end>=d0&&e.end<d1)ev.push({t:e.end,kind:'wake',e});
+  }
+  for(const w of (S.days[k]||[]))if(w.type==='wake'&&!ev.some(x=>x.kind==='wake'&&Math.abs(x.t-w.start)<6e4))ev.push({t:w.start,kind:'wake',mark:w});
+  if(isT&&S.cur.mode==='awake'&&S.cur.since&&S.cur.since>=d0&&!ev.some(x=>x.kind==='wake'&&Math.abs(x.t-S.cur.since)<6e4))ev.push({t:S.cur.since,kind:'wake',cur:true});
+  ev.sort((a,b)=>a.t-b.t);
+  ev.forEach((x,i)=>{if(x.kind!=='wake')return;const nx=ev.slice(i+1).find(y=>y.kind!=='wake');if(nx)x.len=nx.t-x.t;else if(isT&&S.cur.mode==='awake'){x.len=now-x.t;x.live=true}});
+  const lab={wake:'Woke up',nap:'Nap',bed:'Bedtime'};
+  $('#sch').textContent=(isT?"Today's":view===addDays(today(),-1)?"Yesterday's":new Date(d0).toLocaleDateString([],{weekday:'long'})+"'s")+' wake and sleep times';
+  $('#sched').innerHTML=ev.length?ev.map((x,i)=>{
+    const note=x.kind==='wake'?(x.len!=null?(x.live?'awake now · ':'awake ')+dur(x.len):''):(x.live?(x.kind==='nap'?'napping now · ':'asleep now · ')+dur(x.len):'slept '+dur(x.len));
+    return`<li><button type="button" class="ev e-${x.kind}${x.live?' live':''}" data-i="${i}"><time>${esc(clock(x.t))}</time><b>${lab[x.kind]}</b><span>${esc(note)}</span></button></li>`}).join('')
+    :`<li class="emp" style="border:0;padding:4px 0">No wake or sleep times ${isT?'yet today':'on this day'}. Tap She's awake, Start nap or Bedtime above.</li>`;
+  $('#sched').onclick=evt=>{const btn=evt.target.closest('.ev');if(!btn)return;const x=ev[+btn.dataset.i];if(!x)return;
+    if(x.e&&!x.e.live)editSleep(x.e.id);else if(isT&&x.live&&(x.kind!=='wake'||Math.abs(x.t-(S.cur.since||0))<6e4))adjustStart();else if(x.mark)editMark(x.mark.id)};
+}
 /* events */
 function act(a){if(a==='wake')wake();else if(a==='nap')startSleep('nap');else if(a==='sleep')startSleep('sleep');else if(a==='adj')adjustStart();else if(a==='sw')switchMode();else if(a==='cancel')cancelRun();else if(a==='reset')resetRun();else if(a==='early')wokeEarlier();else if(a==='asleep')fellAsleepEarlier();else if(a==='stop')stopRun();else if(a==='today'){view=today();render()}}
 $('#btns').onclick=$('#links').onclick=ev=>{const b=ev.target.closest('[data-a]');if(b)act(b.dataset.a)};
@@ -479,7 +568,7 @@ $('#addmeal').onclick=()=>editMeal(null,'Snack');
 $('#prev').onclick=()=>{view=addDays(view,-1);render()};
 $('#next').onclick=()=>{if(view<today()){view=addDays(view,1);render()}};
 let lastDay=today(),ti=0;
-setInterval(()=>{if(today()!==lastDay){if(view===lastDay)view=today();lastDay=today();render()}tick();if(++ti%30===0)drawDial()},1000);
+setInterval(()=>{if(today()!==lastDay){if(view===lastDay)view=today();lastDay=today();render()}tick();if(++ti%30===0){drawDial();renderSched()}},1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 
 /* desktop app: icon, install button, menu-bar stopwatch */
@@ -563,7 +652,7 @@ async function setupDesktop(){
 }
 
 /* phone-to-phone sync for no-internet trips */
-const TYPES=['nap','sleep','meal','bottle'];
+const TYPES=['nap','sleep','meal','bottle','wake'];
 function clean(e){const o={id:String(e.id).slice(0,40),type:e.type,start:+e.start,u:+e.u||0};
   if(typeof e.end==='number')o.end=e.end;for(const f of ['meal','food','amount','milk'])if(e[f]!=null)o[f]=String(e[f]).slice(0,200);
   for(const f of ['oz','drank'])if(e[f]!=null)o[f]=Math.max(0,Math.min(32,+e[f]||0));return o}
@@ -582,12 +671,55 @@ function mergeIn(d){
   touched.forEach(k=>saveDay(k));S.lastSync=Date.now();cache();render();
   return[added,updated];
 }
+/* cruise mode */
+let cruise=false;try{cruise=localStorage.getItem('oliviacruise')==='1'}catch(e){}
+function matchCode(){const ids=[];for(const k in S.days)for(const e of S.days[k])ids.push(e.id+':'+(e.u||0));ids.sort();const str=ids.join('|')+'#'+S.cur.mode+(S.cur.since||0);let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return[ids.length,h.toString(36).toUpperCase().padStart(4,'0').slice(-4)]}
+const agoTxt=t=>t?dur(Date.now()-t)+' ago':'not yet';
+function renderCruise(){
+  const c=$('#cruise');if(!c)return;c.hidden=!cruise;$('#cruiseb').setAttribute('aria-pressed',String(cruise));if(!cruise)return;
+  const [n,code]=matchCode(),last=Math.max(S.lastSync||0,S.lastSent||0),due=!last||Date.now()-last>12*36e5;
+  $('#cinfo').innerHTML=`Everything saves on this phone. Received from partner: ${esc(agoTxt(S.lastSync))} · Sent: ${esc(agoTxt(S.lastSent))}.${due?' <span class="due">Time to swap updates.</span>':''}<br>Match code <span class="code">${esc(code)}</span> (${n} entries). After you swap both ways, both phones show the same code.`;
+}
+function cruiseGuide(){
+  open(`<div class="guide"><h2>Cruise mode</h2>
+<p>Each phone keeps its own copy of Olivia's log and works with no internet. AirDrop works between phones without internet, so you use it to swap updates.</p>
+<h3>Before you board (with internet)</h3><ol>
+<li>On both iPhones, open <b>rathtanachum.github.io/Olivia-tracker</b> in Safari. Tap Share, then Add to Home Screen.</li>
+<li>Open the app once from Olivia's face.</li>
+<li>Tap <b>Cruise mode</b> at the top on both phones.</li>
+<li>Test it: turn on airplane mode, close the app, open it again. It should work.</li></ol>
+<h3>On the ship</h3><ol>
+<li>Always open the app from Olivia's face, not from Safari.</li>
+<li>Keep airplane mode on and log naps, bottles and meals as usual.</li>
+<li>Try to have one person tap the timer buttons between swaps, so naps are not logged twice.</li></ol>
+<h3>Swap updates (once or twice a day, about 1 minute)</h3><ol>
+<li>On both phones, open Control Center and turn on <b>Wi-Fi</b> and <b>Bluetooth</b>. Airplane mode can stay on.</li>
+<li>If AirDrop can't find the other phone: Settings, General, AirDrop, choose <b>Everyone for 10 Minutes</b>. Keep both phones unlocked and close together.</li>
+<li><b>Phone 1:</b> tap <b>Send to partner</b>, then AirDrop, then tap Phone 2.</li>
+<li><b>Phone 2:</b> accept it. If iPhone asks where to open it, choose <b>Save to Files</b>.</li>
+<li><b>Phone 2:</b> in the app, tap <b>Receive update</b>, then <b>Choose File</b>. Pick the newest file named Olivia-update (usually in Downloads), then tap <b>Merge</b>.</li>
+<li>Now swap: <b>Phone 2</b> sends, <b>Phone 1</b> receives.</li>
+<li>Check the <b>match code</b> at the top. When both phones show the same code, they're in sync.</li></ol>
+<h3>Good to know</h3><ol>
+<li>Nothing is lost. Merging only adds new entries and newer edits; deleted entries stay deleted.</li>
+<li>The running stopwatch follows whichever phone changed it last.</li>
+<li>If a nap shows up twice, tap one in the timeline and delete it, then swap again.</li></ol>
+<h3>Back home (with internet)</h3><ol>
+<li>Swap both ways one last time.</li>
+<li>Tap <b>Send to partner</b> and choose Save to Files.</li>
+<li>Open the shared tracker link, tap <b>Receive update</b>, and pick that file. The whole trip goes into the shared log.</li>
+<li>Turn Cruise mode off.</li></ol></div>`,()=>{},null,'Got it');
+}
+$('#cruiseb').onclick=()=>{cruise=!cruise;try{localStorage.setItem('oliviacruise',cruise?'1':'0')}catch(e){}renderCruise();if(cruise)cruiseGuide()};
+$('#chelp').onclick=cruiseGuide;$('#synchelp').onclick=cruiseGuide;
+$('#csend').onclick=()=>$('#sendb').onclick();$('#crecv').onclick=()=>$('#recvb').onclick();
+setInterval(renderCruise,60000);
 function showLast(){$('#lastsync').textContent=S.lastSync?'Last update received '+new Date(S.lastSync).toLocaleDateString([],{month:'short',day:'numeric'})+' at '+clock(S.lastSync)+'.':''}
 $('#sendb').onclick=async()=>{
   const n=Date.now(),txt=JSON.stringify({app:'olivia-tracker',v:1,at:n,days:S.days,cur:S.cur,tomb:S.tomb});
   try{const f=new File([txt],'Olivia-update-'+keyOf(n)+'-'+tv(n).replace(':','')+'.json',{type:'application/json'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Olivia's Tracker update"});toast('Update sent');return}}catch(e){if(e&&e.name==='AbortError')return}
-  open(`<h2>Send to partner</h2><p style="margin:0">Copy this update and send it any way that works: AirDrop it as a note, or paste it into Messages when you have signal. Your partner taps Receive update and pastes it.</p><label class="f">Update<textarea readonly id="outtxt">${esc(txt)}</textarea></label>`,()=>{try{navigator.clipboard.writeText(txt).then(()=>toast('Copied. Now send it to your partner.'),()=>$('#outtxt').select())}catch(e){$('#outtxt').select()}return false},null,'Copy');
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Olivia's Tracker update"});S.lastSent=Date.now();cache();render();toast('Update sent');return}}catch(e){if(e&&e.name==='AbortError')return}
+  open(`<h2>Send to partner</h2><p style="margin:0">Copy this update and send it any way that works: AirDrop it as a note, or paste it into Messages when you have signal. Your partner taps Receive update and pastes it.</p><label class="f">Update<textarea readonly id="outtxt">${esc(txt)}</textarea></label>`,()=>{try{navigator.clipboard.writeText(txt).then(()=>{S.lastSent=Date.now();cache();toast('Copied. Now send it to your partner.')},()=>$('#outtxt').select())}catch(e){$('#outtxt').select()}return false},null,'Copy');
 };
 $('#recvb').onclick=()=>{
   open(`<h2>Receive update</h2><p style="margin:0">Choose the update file your partner AirDropped (in the Files app, usually Downloads), or paste the copied text.</p><label class="f">Update file<input type="file" id="inf" accept=".json,application/json,text/plain"></label><label class="f">Or paste it here<textarea name="tx" id="intxt" placeholder='{"app":"olivia-tracker"…}'></textarea></label><p class="small" id="inerr" style="margin:0"></p>`,fd=>{
