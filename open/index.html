@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Olivia</title>
+<meta name="apple-mobile-web-app-title" content="Olivia">
+<link rel="apple-touch-icon" href="olivia-icon.png">
+<link rel="icon" href="olivia-icon.png">
+<meta name="theme-color" content="#ffdbe7">
+<script>
+/* Home screen launcher: the icon saved from this page opens Olivia's Tracker on claude.ai.
+   On the first visit the address gets ?go=1, so the icon saved from it goes straight to the tracker. */
+(function(){var T='https://claude.ai/artifact/885M3Vnccm2oNdid2fQx7h';
+if(/[?&]go=1/.test(location.search)||navigator.standalone){location.replace(T)}
+else{try{history.replaceState(null,'','?go=1')}catch(e){}}})();
+</script>
+<style>
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#ffdbe7;color:#6a2a4d;font:17px/1.5 system-ui,sans-serif;padding:24px;box-sizing:border-box}
+main{max-width:360px;text-align:center}
+img{width:120px;height:120px;border-radius:28px;box-shadow:0 4px 0 #6a2a4d22}
+h1{font-size:26px;margin:16px 0 8px}
+ol{text-align:left;padding-left:22px;margin:0 0 20px}
+li{margin:6px 0}
+a{display:inline-block;padding:12px 22px;border-radius:999px;background:#d94c84;color:#fff;font-weight:700;text-decoration:none}
+</style></head><body><main>
+<img src="olivia-icon.png" alt="">
+<h1>Add Olivia to your Home Screen</h1>
+<ol>
+<li>Tap the <b>Share</b> button at the bottom of Safari (the square with an arrow).</li>
+<li>Scroll down and tap <b>Add to Home Screen</b>.</li>
+<li>Tap <b>Add</b>.</li>
+</ol>
+<p style="margin:0 0 16px">The new icon opens Olivia's Tracker. Stay signed in to Claude in Safari.</p>
+<a href="https://claude.ai/artifact/885M3Vnccm2oNdid2fQx7h">Open the tracker now</a>
+</main></body></html>
