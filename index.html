@@ -318,6 +318,15 @@ function adjustStart(){
     const prev={...S.cur};S.cur={...S.cur,since:pastTime(fd.get('t'))};saveCur();toast('Stopwatch now counts from '+clock(S.cur.since),()=>{S.cur=prev;saveCur()});
   });bindAgo();
 }
+function fellAsleepEarlier(){
+  const m=S.cur.mode,night=new Date().getHours()>=18||new Date().getHours()<5;
+  open(`<h2>When did ${NAME} fall asleep?</h2>${chips('ty',['Nap','Night sleep'],night?'Night sleep':'Nap')}${agoChips()}<label class="f">Fell asleep at<input type="time" name="t" id="wt" required value="${tv(Date.now()-15*6e4)}"></label><p class="small" id="werr" style="margin:0">The nap stopwatch starts from this time and keeps running live. Tap Woke up when she wakes.</p>`,fd=>{
+    const t=pastTime(fd.get('t')),prev={...S.cur},mode=fd.get('ty')==='Night sleep'?'sleep':'nap';
+    if(m==='awake'&&prev.since&&t<prev.since){$('#werr').textContent='That is before she woke up at '+clock(prev.since)+'. Pick a later time.';$('#werr').style.color='var(--pop)';return false}
+    S.cur={mode,since:t};saveCur();
+    toast((mode==='nap'?'Napping':'Asleep')+' since '+clock(t),()=>{S.cur=prev;saveCur()});
+  });bindAgo();
+}
 function wokeEarlier(){
   const m=S.cur.mode,asleep=(m==='nap'||m==='sleep')&&S.cur.since;
   open(`<h2>When did ${NAME} wake up?</h2>${agoChips()}<label class="f">Woke up at<input type="time" name="t" id="wt" required value="${tv(Date.now()-15*6e4)}"></label><p class="small" id="werr" style="margin:0">The awake stopwatch starts from this time and keeps running live.${asleep?' The '+(m==='nap'?'nap':'sleep')+' is saved as ending then.':''}</p>`,fd=>{
@@ -428,8 +437,8 @@ function render(){
   let say,btn,lk='';
   if(!isT){say=`Looking back at ${d.toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'})}.`;btn=`<button class="b p" data-a="today">Back to today</button>`}
   else if(m==='nap'||m==='sleep'){say=`${NAME} ${m==='nap'?'is napping':'is asleep for the night'}.`;btn=`<button class="b p" data-a="wake">Woke up</button>`;lk=`<div class="ctl"><button class="sm" data-a="reset">Reset</button><button class="sm stop" data-a="stop">Stop</button></div><button class="lk" data-a="early">Woke up earlier?</button><button class="lk" data-a="adj">Change start time</button><button class="lk" data-a="sw">Make it ${m==='nap'?'night sleep':'a nap'}</button><button class="lk" data-a="cancel">Cancel timer</button>`}
-  else if(m==='awake'&&S.cur.since){say=`${NAME} has been awake since ${clock(S.cur.since)}.`;btn=`<button class="b p" data-a="nap">Start nap</button><button class="b" data-a="sleep">Bedtime</button>`;lk=`<div class="ctl"><button class="sm" data-a="reset">Reset</button><button class="sm stop" data-a="stop">Stop</button></div><button class="lk" data-a="early">Woke up at a different time?</button>`}
-  else{say=`Start the clock when ${NAME} wakes up or goes down.`;btn=`<button class="b p" data-a="wake">She's awake</button><button class="b" data-a="nap">Start nap</button><button class="b" data-a="sleep">Bedtime</button>`;lk=`<button class="lk" data-a="early">She woke up earlier?</button>`}
+  else if(m==='awake'&&S.cur.since){say=`${NAME} has been awake since ${clock(S.cur.since)}.`;btn=`<button class="b p" data-a="nap">Start nap</button><button class="b" data-a="sleep">Bedtime</button>`;lk=`<div class="ctl"><button class="sm" data-a="reset">Reset</button><button class="sm stop" data-a="stop">Stop</button></div><button class="lk" data-a="asleep">Fell asleep earlier?</button><button class="lk" data-a="early">Woke up at a different time?</button>`}
+  else{say=`Start the clock when ${NAME} wakes up or goes down.`;btn=`<button class="b p" data-a="wake">She's awake</button><button class="b" data-a="nap">Start nap</button><button class="b" data-a="sleep">Bedtime</button>`;lk=`<button class="lk" data-a="asleep">She fell asleep earlier?</button><button class="lk" data-a="early">She woke up earlier?</button>`}
   $('#say').textContent=say;$('#btns').innerHTML=btn;$('#links').innerHTML=lk;
   const ents=(S.days[view]||[]).slice().sort((a,b)=>a.start-b.start),iv=intervals(view);
   const naps=iv.filter(e=>e.type==='nap'&&keyOf(e.start)===view),lastSl=iv.filter(e=>!e.live).pop();
@@ -459,7 +468,7 @@ function render(){
 }
 
 /* events */
-function act(a){if(a==='wake')wake();else if(a==='nap')startSleep('nap');else if(a==='sleep')startSleep('sleep');else if(a==='adj')adjustStart();else if(a==='sw')switchMode();else if(a==='cancel')cancelRun();else if(a==='reset')resetRun();else if(a==='early')wokeEarlier();else if(a==='stop')stopRun();else if(a==='today'){view=today();render()}}
+function act(a){if(a==='wake')wake();else if(a==='nap')startSleep('nap');else if(a==='sleep')startSleep('sleep');else if(a==='adj')adjustStart();else if(a==='sw')switchMode();else if(a==='cancel')cancelRun();else if(a==='reset')resetRun();else if(a==='early')wokeEarlier();else if(a==='asleep')fellAsleepEarlier();else if(a==='stop')stopRun();else if(a==='today'){view=today();render()}}
 $('#btns').onclick=$('#links').onclick=ev=>{const b=ev.target.closest('[data-a]');if(b)act(b.dataset.a)};
 $('#meals').onclick=ev=>{const b=ev.target.closest('.meal');if(!b)return;b.dataset.id?editMeal(b.dataset.id):editMeal(null,b.dataset.new)};
 $('#bl').onclick=ev=>{const b=ev.target.closest('button');if(b)editBottle(b.dataset.id)};
